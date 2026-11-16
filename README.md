@@ -103,9 +103,22 @@ El script `npm run migrar:imagenes` migra archivos locales existentes a Supabase
 
 ### Frontend
 
-Actualmente no existe `frontend/src/environments/`. La URL base de la API está definida en [api.config.ts](frontend/src/app/nucleo/configuracion/api.config.ts) como `http://localhost:3000`. Para desplegar frontend y backend en distintos hosts, actualizar esa configuración o incorporar archivos de entorno y reemplazos de build de Angular.
+La URL base de la API está definida en [api.config.ts](frontend/src/app/nucleo/configuracion/api.config.ts): en desarrollo usa `http://localhost:3000` y en producción debe reemplazarse `https://TU-BACKEND.vercel.app` por el dominio real del proyecto backend en Vercel.
 
 Angular no necesita las credenciales de MongoDB ni la clave de servicio de Supabase. Las imágenes se cargan a través del backend.
+
+### Despliegue en Vercel
+
+Despliega el monorepo como **dos proyectos Vercel**, ambos vinculados al mismo repositorio:
+
+1. Crea el proyecto del backend y configura **Root Directory** como `backend`. `backend/vercel.json` adapta NestJS a una función serverless.
+2. En **Settings → Environment Variables** del backend, configura `MONGODB_URI`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y, opcionalmente, `SUPABASE_BUCKET_IMAGENES`. Define también `FRONTEND_URL` con el origen exacto del frontend, por ejemplo `https://barbq.vercel.app`.
+3. Despliega el backend y copia su dominio HTTPS asignado por Vercel.
+4. En [api.config.ts](frontend/src/app/nucleo/configuracion/api.config.ts), reemplaza `https://TU-BACKEND.vercel.app` por el dominio HTTPS real del backend.
+5. Crea el proyecto del frontend con **Root Directory** `frontend`.
+6. Despliega el frontend. `frontend/vercel.json` compila Angular y configura el fallback de rutas para la aplicación.
+
+No configures `PORT` para el backend en Vercel: la plataforma administra el puerto de las funciones. Si cambias el dominio del frontend o del backend, actualiza respectivamente `FRONTEND_URL` y la URL de producción en `api.config.ts`, y vuelve a desplegar para que tome efecto. Mantén las claves privadas únicamente en las variables de entorno del backend.
 
 ## Instalación y ejecución local
 
