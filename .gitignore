@@ -1,0 +1,14 @@
+# Documentacion interna
+docs/
+.github/
+*.md
+!README.md
+!**/README.md
+
+# Variables de entorno
+.env
+.env.*
+
+# Dependencias y cache de Angular
+node_modules/
+.angular/

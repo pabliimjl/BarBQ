@@ -1,0 +1,55 @@
+.pantalla-cargando {
+  display: flex;
+  min-height: min(72vh, 38rem);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2rem;
+  text-align: center;
+}
+
+.pantalla-cargando__matraz {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: 1px solid #d5e9e1;
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, #f8fcf9, #e5f3ec);
+  color: #278b79;
+  box-shadow: 0 14px 35px rgb(22 75 78 / 8%);
+}
+
+.pantalla-cargando__matraz svg {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+.pantalla-cargando__rueda {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 1.7rem;
+  border: 2px solid #d5e9e1;
+  border-top-color: #278b79;
+  border-radius: 50%;
+  animation: girar 800ms linear infinite;
+}
+
+.pantalla-cargando h1 {
+  margin: 1.2rem 0 0.4rem;
+  color: #173c48;
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+
+.pantalla-cargando p {
+  margin: 0;
+  color: #71878d;
+  font-size: 0.87rem;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

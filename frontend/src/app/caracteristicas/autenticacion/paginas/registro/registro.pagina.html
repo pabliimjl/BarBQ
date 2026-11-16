@@ -1,0 +1,135 @@
+<section class="pagina-registro">
+  <div class="cabecera-registro">
+    <span class="etiqueta-seccion">EMPIEZA A COLABORAR</span>
+    <h1>Tu conocimiento también merece un espacio.</h1>
+    <p>
+      Crea tu perfil de bioquímico y conecta con una comunidad que comparte tu curiosidad por la
+      ciencia.
+    </p>
+  </div>
+
+  <form class="formulario-registro" [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+    <div class="formulario-registro__cabecera">
+      <div>
+        <span class="paso">01 <span> / PERFIL INICIAL</span></span>
+        <h2>Cuéntanos sobre ti</h2>
+      </div>
+      <span class="formulario-registro__requeridos">Todos los campos son obligatorios</span>
+    </div>
+
+    @if (errorEnvio(); as error) {
+      <div class="mensaje-error" role="alert">{{ error }}</div>
+    }
+
+    <div class="rejilla-campos">
+      <app-campo-formulario
+        identificador="nombre"
+        etiqueta="Nombre"
+        marcador="Tu nombre"
+        autocomplete="given-name"
+        [control]="formulario.controls.nombre"
+        [error]="mensajeError('nombre')"
+      />
+      <app-campo-formulario
+        identificador="apellido"
+        etiqueta="Apellido"
+        marcador="Tu apellido"
+        autocomplete="family-name"
+        [control]="formulario.controls.apellido"
+        [error]="mensajeError('apellido')"
+      />
+      <app-campo-formulario
+        identificador="correo"
+        etiqueta="Correo electrónico"
+        tipo="email"
+        marcador="nombre@laboratorio.com"
+        autocomplete="email"
+        [control]="formulario.controls.correo"
+        [error]="mensajeError('correo')"
+      />
+      <app-campo-formulario
+        identificador="nombreUsuario"
+        etiqueta="Nombre de usuario"
+        marcador="bioquimica23"
+        autocomplete="username"
+        [control]="formulario.controls.nombreUsuario"
+        [error]="mensajeError('nombreUsuario')"
+      />
+      <app-campo-formulario
+        identificador="contrasena"
+        etiqueta="Contraseña"
+        tipo="password"
+        marcador="Al menos 8 caracteres"
+        autocomplete="new-password"
+        [control]="formulario.controls.contrasena"
+        [error]="mensajeError('contrasena')"
+      />
+      <app-campo-formulario
+        identificador="repetirContrasena"
+        etiqueta="Repetir contraseña"
+        tipo="password"
+        marcador="Escríbela nuevamente"
+        autocomplete="new-password"
+        [control]="formulario.controls.repetirContrasena"
+        [error]="mensajeError('repetirContrasena')"
+      />
+      <app-campo-formulario
+        identificador="fechaNacimiento"
+        etiqueta="Fecha de nacimiento"
+        tipo="date"
+        autocomplete="bday"
+        [control]="formulario.controls.fechaNacimiento"
+        [error]="mensajeError('fechaNacimiento')"
+      />
+      <app-campo-formulario
+        class="campo-descripcion"
+        identificador="descripcionBreve"
+        etiqueta="Especialidad o área de interés"
+        tipo="textarea"
+        marcador="Cuéntanos qué haces en el laboratorio o qué temas te interesan."
+        [control]="formulario.controls.descripcionBreve"
+        [error]="mensajeError('descripcionBreve')"
+      />
+    </div>
+
+    <div class="campo-imagen">
+      <div class="campo-imagen__texto">
+        <label for="imagenPerfil">Imagen de perfil</label>
+        <span>JPG, PNG o WebP. Máximo 5 MB.</span>
+        @if (errorArchivo(); as error) {
+          <span class="campo-imagen__error" id="error-imagen" role="alert">
+            {{ error }}
+          </span>
+        }
+      </div>
+      <div class="campo-imagen__selector">
+        @if (previsualizacion(); as imagen) {
+          <img class="campo-imagen__vista" [src]="imagen" alt="Vista previa del perfil" />
+        } @else {
+          <span class="campo-imagen__icono" aria-hidden="true">+</span>
+        }
+        <label class="campo-imagen__boton" for="imagenPerfil">
+          {{ archivoImagen() ? 'Cambiar imagen' : 'Elegir imagen' }}
+        </label>
+        <input
+          id="imagenPerfil"
+          class="campo-imagen__entrada"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="seleccionarImagen($event)"
+          [attr.aria-describedby]="errorArchivo() ? 'ayuda-imagen error-imagen' : 'ayuda-imagen'"
+        />
+      </div>
+      <span class="solo-lectores" id="ayuda-imagen">
+        Selecciona una imagen de perfil JPEG, PNG o WebP de hasta 5 MB.
+      </span>
+    </div>
+
+    <div class="pie-formulario">
+      <p>Al crear tu cuenta, te unes a una comunidad para compartir ciencia.</p>
+      <app-boton texto="Crear mi cuenta" tipo="submit" [deshabilitado]="enviando()" />
+    </div>
+  </form>
+
+  <p class="enlace-login">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+</section>

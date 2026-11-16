@@ -1,0 +1,203 @@
+<section class="pagina-admin">
+  <header class="encabezado-admin">
+    <div>
+      <span class="ceja">ADMINISTRACIÓN · CUENTAS</span>
+      <h1>Usuarios</h1>
+      <p>Gestiona el acceso y los perfiles de la comunidad BarBQ.</p>
+    </div>
+    <span class="contador-usuarios">{{ usuarios().length }} cuentas</span>
+  </header>
+
+  <section class="panel panel--formulario" aria-labelledby="titulo-alta">
+    <div class="panel__encabezado">
+      <div>
+        <span class="ceja">NUEVA CUENTA</span>
+        <h2 id="titulo-alta">Crear usuario</h2>
+      </div>
+      <span class="panel__icono" aria-hidden="true">＋</span>
+    </div>
+
+    <form [formGroup]="formulario" (ngSubmit)="crearUsuario()" novalidate>
+      <div class="rejilla-formulario">
+        <label class="campo">
+          <span>Nombre</span>
+          <input
+            appAutoFoco
+            type="text"
+            formControlName="nombre"
+            autocomplete="given-name"
+            maxlength="80"
+          />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <small>Ingresa el nombre (máximo 80 caracteres).</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Apellido</span>
+          <input
+            type="text"
+            formControlName="apellido"
+            autocomplete="family-name"
+            maxlength="80"
+          />
+          @if (formulario.controls.apellido.touched && formulario.controls.apellido.invalid) {
+            <small>Ingresa el apellido (máximo 80 caracteres).</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Correo electrónico</span>
+          <input type="email" formControlName="correo" autocomplete="email" />
+          @if (formulario.controls.correo.touched && formulario.controls.correo.invalid) {
+            <small>Ingresa un correo válido.</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Nombre de usuario</span>
+          <input
+            type="text"
+            formControlName="nombreUsuario"
+            autocomplete="username"
+            minlength="3"
+            maxlength="30"
+          />
+          @if (
+            formulario.controls.nombreUsuario.touched && formulario.controls.nombreUsuario.invalid
+          ) {
+            <small>Usa entre 3 y 30 caracteres.</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Contraseña</span>
+          <input type="password" formControlName="contrasena" autocomplete="new-password" />
+          @if (formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid) {
+            <small>Usa 8 caracteres como mínimo, una mayúscula y un número.</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Repetir contraseña</span>
+          <input type="password" formControlName="repetirContrasena" autocomplete="new-password" />
+          @if (formulario.controls.repetirContrasena.touched) {
+            @if (formulario.controls.repetirContrasena.hasError('required')) {
+              <small>Repite la contraseña.</small>
+            } @else if (formulario.hasError('contrasenasNoCoinciden')) {
+              <small>Las contraseñas no coinciden.</small>
+            }
+          }
+        </label>
+        <label class="campo">
+          <span>Fecha de nacimiento</span>
+          <input type="date" formControlName="fechaNacimiento" />
+          @if (
+            formulario.controls.fechaNacimiento.touched &&
+            formulario.controls.fechaNacimiento.invalid
+          ) {
+            <small>Selecciona la fecha de nacimiento.</small>
+          }
+        </label>
+        <label class="campo campo--ancho">
+          <span>Descripción breve o especialidad</span>
+          <textarea rows="3" formControlName="descripcionBreve" maxlength="500"></textarea>
+          @if (
+            formulario.controls.descripcionBreve.touched &&
+            formulario.controls.descripcionBreve.invalid
+          ) {
+            <small>Este campo es obligatorio (máximo 500 caracteres).</small>
+          }
+        </label>
+      </div>
+
+      <fieldset class="selector-perfil">
+        <legend>Perfil de la cuenta</legend>
+        <label>
+          <input type="radio" value="usuario" formControlName="perfil" />
+          <span>Usuario</span>
+        </label>
+        <label>
+          <input type="radio" value="administrador" formControlName="perfil" />
+          <span>Administrador</span>
+        </label>
+      </fieldset>
+
+      <div class="selector-imagen">
+        <label for="imagen-perfil-admin">Imagen de perfil</label>
+        <input
+          #entradaImagen
+          id="imagen-perfil-admin"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="seleccionarImagen($event)"
+        />
+        @if (errorArchivo(); as error) {
+          <small role="alert">{{ error }}</small>
+        }
+        @if (previsualizacion(); as imagen) {
+          <img [src]="imagen" alt="Vista previa del perfil" />
+        }
+      </div>
+
+      <app-boton texto="Crear cuenta" tipo="submit" [deshabilitado]="creando()" />
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="titulo-listado">
+    <div class="panel__encabezado">
+      <div>
+        <span class="ceja">DIRECTORIO</span>
+        <h2 id="titulo-listado">Cuentas registradas</h2>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="estado" role="status">Cargando usuarios...</p>
+    } @else if (errorCarga()) {
+      <p class="estado estado--error" role="alert">{{ errorCarga() }}</p>
+    } @else if (usuarios().length === 0) {
+      <p class="estado">Todavía no hay usuarios registrados.</p>
+    } @else {
+      <div class="lista-usuarios">
+        @for (usuario of usuarios(); track usuario._id) {
+          <article class="usuario" [appResaltarAdmin]="usuario.perfil === 'administrador'">
+            <img
+              class="usuario__foto"
+              [src]="urlImagenUsuario(usuario.urlImagenPerfil)"
+              appImagenRespaldo
+              [alt]="'Foto de ' + usuario.nombre + ' ' + usuario.apellido"
+            />
+            <div class="usuario__datos">
+              <div class="usuario__nombre">
+                <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+                <span class="insignia-rol">{{ usuario.perfil | rolUsuario }}</span>
+              </div>
+              <span>&#64;{{ usuario.nombreUsuario }} · {{ usuario.correo }}</span>
+              <p>{{ usuario.descripcionBreve }}</p>
+            </div>
+            <div class="usuario__estado">
+              <span
+                [class.estado-activo]="usuario.estaActivo"
+                [class.estado-inactivo]="!usuario.estaActivo"
+              >
+                {{ usuario.estaActivo ? 'Activo' : 'Deshabilitado' }}
+              </span>
+              <small>{{ usuario.fechaCreacion | date: 'd MMM y' }}</small>
+            </div>
+            <button
+              class="boton-estado"
+              [class.boton-estado--habilitar]="!usuario.estaActivo"
+              type="button"
+              [disabled]="usuarioEnProceso() === usuario._id"
+              (click)="cambiarEstado(usuario)"
+            >
+              {{
+                usuarioEnProceso() === usuario._id
+                  ? 'Actualizando…'
+                  : usuario.estaActivo
+                    ? 'Deshabilitar'
+                    : 'Habilitar'
+              }}
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</section>

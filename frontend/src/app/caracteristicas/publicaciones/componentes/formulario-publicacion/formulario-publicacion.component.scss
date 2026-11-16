@@ -1,0 +1,150 @@
+:host {
+  display: block;
+}
+
+.formulario-publicacion {
+  padding: 1.4rem;
+  border: 1px solid #dce9e5;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 12px 34px rgb(22 75 78 / 5%);
+}
+
+.formulario-publicacion__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.1rem;
+}
+
+.formulario-publicacion__icono {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: #e8f4ee;
+  color: #278b79;
+  font-size: 1.25rem;
+}
+
+.formulario-publicacion__encabezado h2 {
+  margin: 0;
+  color: #1d4650;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.formulario-publicacion__encabezado p {
+  margin: 0.25rem 0 0;
+  color: #7a9094;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.formulario-publicacion form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.formulario-publicacion__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.15rem;
+}
+
+.adjunto {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.adjunto__entrada {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.adjunto__boton {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0.65rem;
+  color: #397c73;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.adjunto__boton:hover {
+  background: #eff7f3;
+}
+
+.adjunto__boton svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.adjunto__entrada:focus-visible + .adjunto__boton {
+  outline: 3px solid rgb(22 141 125 / 30%);
+  outline-offset: 2px;
+}
+
+.adjunto__ayuda {
+  color: #8da0a3;
+  font-size: 0.68rem;
+}
+
+.adjunto__error {
+  color: var(--color-error);
+  font-size: 0.75rem;
+}
+
+.vista-previa {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.3rem;
+}
+
+.vista-previa img {
+  display: block;
+  max-width: min(100%, 24rem);
+  max-height: 16rem;
+  border: 1px solid #dce9e5;
+  border-radius: 0.8rem;
+  object-fit: cover;
+}
+
+.vista-previa button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(18 49 52 / 75%);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .formulario-publicacion {
+    padding: 1rem;
+  }
+
+  .formulario-publicacion__pie {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

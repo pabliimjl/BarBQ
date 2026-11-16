@@ -1,0 +1,28 @@
+<div class="campo">
+  <label class="campo__etiqueta" [for]="identificador()">{{ etiqueta() }}</label>
+  @if (tipo() === 'textarea') {
+    <textarea
+      class="campo__entrada campo__entrada--texto"
+      [id]="identificador()"
+      [formControl]="control()"
+      [placeholder]="marcador()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="error() ? identificador() + '-error' : null"
+      rows="4"
+    ></textarea>
+  } @else {
+    <input
+      class="campo__entrada"
+      [id]="identificador()"
+      [type]="tipo()"
+      [formControl]="control()"
+      [placeholder]="marcador()"
+      [attr.autocomplete]="autocomplete() || null"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="error() ? identificador() + '-error' : null"
+    />
+  }
+  @if (error(); as mensaje) {
+    <span class="campo__error" [id]="identificador() + '-error'">{{ mensaje }}</span>
+  }
+</div>

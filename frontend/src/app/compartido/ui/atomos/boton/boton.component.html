@@ -1,0 +1,11 @@
+<button
+  class="boton"
+  [class.boton--secundario]="variante() === 'secundario'"
+  [class.boton--texto]="variante() === 'texto'"
+  [class.boton--ancho-completo]="anchoCompleto()"
+  [type]="tipo()"
+  [disabled]="deshabilitado()"
+>
+  <ng-content select="[icono]" />
+  <span>{{ texto() }}</span>
+</button>

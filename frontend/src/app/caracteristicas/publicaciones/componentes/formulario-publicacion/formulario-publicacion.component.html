@@ -1,0 +1,69 @@
+<section class="formulario-publicacion">
+  <div class="formulario-publicacion__encabezado">
+    <span class="formulario-publicacion__icono" aria-hidden="true">✳</span>
+    <div>
+      <h2>Comparte un hallazgo</h2>
+      <p>Una pregunta o un pequeño avance puede inspirar a toda la comunidad.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    <app-campo-formulario
+      identificador="titulo-publicacion"
+      etiqueta="Título"
+      marcador="¿Qué te gustaría compartir?"
+      [control]="formulario.controls.titulo"
+      [error]="mensajeError('titulo')"
+    />
+    <app-campo-formulario
+      identificador="mensaje-publicacion"
+      etiqueta="Mensaje"
+      tipo="textarea"
+      marcador="Describe tu protocolo, experiencia o pregunta..."
+      [control]="formulario.controls.mensaje"
+      [error]="mensajeError('mensaje')"
+    />
+
+    <div class="formulario-publicacion__pie">
+      <div class="adjunto">
+        <input
+          #entradaImagen
+          id="imagen-publicacion"
+          class="adjunto__entrada"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="seleccionarImagen($event)"
+          aria-describedby="ayuda-imagen-publicacion"
+        />
+        <label class="adjunto__boton" for="imagen-publicacion">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 16.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2.5M12 15V4m0 0L8 8m4-4 4 4"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            />
+          </svg>
+          {{ archivoImagen() ? 'Cambiar imagen' : 'Adjuntar imagen' }}
+        </label>
+        <span class="adjunto__ayuda" id="ayuda-imagen-publicacion">
+          Opcional · JPG, PNG o WebP · hasta 5 MB
+        </span>
+        @if (errorArchivo(); as error) {
+          <span class="adjunto__error" role="alert">{{ error }}</span>
+        }
+      </div>
+      <app-boton texto="Publicar" tipo="submit" [deshabilitado]="enviando()" />
+    </div>
+
+    @if (previsualizacion(); as imagen) {
+      <div class="vista-previa">
+        <img [src]="imagen" alt="Vista previa de la imagen adjunta" />
+        <button type="button" aria-label="Quitar imagen adjunta" (click)="limpiarImagen()">
+          ×
+        </button>
+      </div>
+    }
+  </form>
+</section>

@@ -1,0 +1,91 @@
+<header class="barra">
+  <a
+    class="marca"
+    routerLink="/publicaciones"
+    aria-label="BarBQ, ir al muro"
+    (click)="cerrarMenuMovil()"
+  >
+    <span class="marca__icono" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path
+          d="M12 4h8m-6 0v9L8 24a3 3 0 0 0 2.6 4h10.8a3 3 0 0 0 2.6-4l-6-11V4"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.3"
+        />
+        <path d="M10 22h12l-2.5-4h-7L10 22Z" fill="currentColor" opacity=".62" />
+      </svg>
+    </span>
+    <span class="marca__texto">Bar<span>BQ</span></span>
+    <span class="marca__separador"></span>
+    <span class="marca__descriptor">Comunidad bioquímica</span>
+  </a>
+
+  <button
+    class="boton-menu"
+    type="button"
+    [attr.aria-label]="menuMovilAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+    [attr.aria-expanded]="menuMovilAbierto()"
+    aria-controls="navegacion-principal"
+    (click)="alternarMenuMovil()"
+  >
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      @if (menuMovilAbierto()) {
+        <path
+          d="m6 6 12 12M18 6 6 18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+        />
+      } @else {
+        <path
+          d="M4 7h16M4 12h16M4 17h16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+        />
+      }
+    </svg>
+  </button>
+
+  <nav
+    id="navegacion-principal"
+    class="navegacion"
+    [class.navegacion--abierta]="menuMovilAbierto()"
+    aria-label="Navegación principal"
+  >
+    @if (autenticacion.estaAutenticado()) {
+      <a routerLink="/publicaciones" routerLinkActive="enlace--activo" (click)="cerrarMenuMovil()"
+        >Comunidad</a
+      >
+      <a routerLink="/mi-perfil" routerLinkActive="enlace--activo" (click)="cerrarMenuMovil()"
+        >Mi perfil</a
+      >
+      @if (autenticacion.usuarioActual()?.perfil === 'administrador') {
+        <a
+          routerLink="/dashboard/usuarios"
+          routerLinkActive="enlace--activo"
+          (click)="cerrarMenuMovil()"
+          >Administración</a
+        >
+        <a
+          routerLink="/dashboard/estadisticas"
+          routerLinkActive="enlace--activo"
+          (click)="cerrarMenuMovil()"
+          >Estadísticas</a
+        >
+      }
+      <button class="navegacion__salir" type="button" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="enlace--activo" (click)="cerrarMenuMovil()"
+        >Iniciar sesión</a
+      >
+      <a class="navegacion__registro" routerLink="/registro" (click)="cerrarMenuMovil()"
+        >Crear cuenta</a
+      >
+    }
+  </nav>
+</header>

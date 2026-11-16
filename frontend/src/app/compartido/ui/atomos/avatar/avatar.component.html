@@ -1,0 +1,11 @@
+<span
+  class="avatar"
+  [class.avatar--grande]="tamano() === 'grande'"
+  [attr.aria-label]="'Avatar de ' + nombre()"
+>
+  @if (url() && !imagenFallida()) {
+    <img [src]="url()" [alt]="nombre()" (error)="imagenFallida.set(true)" />
+  } @else {
+    <span aria-hidden="true">{{ obtenerIniciales() }}</span>
+  }
+</span>

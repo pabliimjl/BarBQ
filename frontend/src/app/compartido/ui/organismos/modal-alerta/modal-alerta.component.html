@@ -1,0 +1,52 @@
+@if (modal.notificacion(); as aviso) {
+  <div class="capa-modal" (click)="modal.cerrar()">
+    <section
+      class="modal"
+      [class.modal--error]="aviso.tipo === 'error'"
+      [class.modal--exito]="aviso.tipo === 'exito'"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="modal-titulo"
+      aria-describedby="modal-mensaje"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal__simbolo" aria-hidden="true">
+        @if (aviso.tipo === 'error') {
+          <span>!</span>
+        } @else if (aviso.tipo === 'exito') {
+          <span>✓</span>
+        } @else {
+          <span>i</span>
+        }
+      </div>
+      <div class="modal__contenido">
+        <h2 id="modal-titulo">{{ aviso.titulo }}</h2>
+        <p id="modal-mensaje">{{ aviso.mensaje }}</p>
+        @if (aviso.requiereConfirmacion) {
+          <div class="modal__acciones">
+            <button
+              class="modal__cerrar modal__cerrar--secundario"
+              type="button"
+              (click)="modal.responderConfirmacion(false)"
+            >
+              Cancelar
+            </button>
+            <button class="modal__cerrar" type="button" (click)="modal.responderConfirmacion(true)">
+              {{ aviso.textoConfirmacion }}
+            </button>
+          </div>
+        } @else {
+          <button class="modal__cerrar" type="button" (click)="modal.cerrar()">Entendido</button>
+        }
+      </div>
+      <button
+        class="modal__icono-cerrar"
+        type="button"
+        aria-label="Cerrar notificación"
+        (click)="modal.cerrar()"
+      >
+        ×
+      </button>
+    </section>
+  </div>
+}

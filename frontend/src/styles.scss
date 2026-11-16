@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #173c48;
+  background: #f3f8f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --color-primario: #125c64;
+  --color-primario-oscuro: #0c414b;
+  --color-teal: #168d7d;
+  --color-texto: #173c48;
+  --color-suave: #607983;
+  --color-borde: #dce8e7;
+  --color-fondo: #f3f8f7;
+  --color-papel: #fff;
+  --color-error: #b64848;
+  --sombra-tarjeta: 0 24px 70px rgb(18 70 76 / 10%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 86% 18%, rgb(191 225 217 / 35%), transparent 36rem),
+    var(--color-fondo);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--color-primario);
+}
+
+::selection {
+  color: #fff;
+  background: var(--color-teal);
+}

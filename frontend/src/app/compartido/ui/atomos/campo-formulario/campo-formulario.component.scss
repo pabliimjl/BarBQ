@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.campo {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.campo__etiqueta {
+  color: #244b55;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.campo__entrada {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.78rem 0.9rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.8rem;
+  outline: none;
+  background: #fbfdfc;
+  color: var(--color-texto);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.campo__entrada::placeholder {
+  color: #91a6aa;
+}
+
+.campo__entrada:focus {
+  border-color: var(--color-teal);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(22 141 125 / 13%);
+}
+
+.campo__entrada[aria-invalid='true'] {
+  border-color: #cf7777;
+}
+
+.campo__entrada--texto {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.campo__error {
+  color: var(--color-error);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}

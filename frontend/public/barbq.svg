@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="vidrio" x1="13" x2="53" y1="8" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#168d7d"/>
+      <stop offset="1" stop-color="#125c64"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#eaf5f1"/>
+  <path d="M25 10h14m-11 0v19L16 47a5 5 0 0 0 4 7h24a5 5 0 0 0 4-7L36 29V10" fill="none" stroke="url(#vidrio)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M21 45h22l-5-8H26l-5 8Z" fill="#54b99b"/>
+  <circle cx="30" cy="42" r="1.5" fill="#fff"/>
+  <circle cx="36" cy="45" r="1.5" fill="#fff"/>
+</svg>

@@ -1,0 +1,92 @@
+<section class="pagina-acceso">
+  <div class="escena-login">
+    <div class="escena-login__texto">
+      <span class="ceja">UN ESPACIO PARA LA CIENCIA</span>
+      <h1>La bioquímica<br />se construye <em>en comunidad.</em></h1>
+      <p>
+        Comparte protocolos, hallazgos y preguntas con personas que hablan tu mismo lenguaje de
+        laboratorio.
+      </p>
+      <div class="escena-login__datos">
+        <div><strong>Conocimiento</strong><span>abierto y colaborativo</span></div>
+        <div><strong>Comunidad</strong><span>hecha para bioquímicos</span></div>
+      </div>
+    </div>
+    <div class="escena-login__ilustracion" aria-hidden="true">
+      <span class="orbita orbita--una"></span>
+      <span class="orbita orbita--dos"></span>
+      <svg viewBox="0 0 360 360" fill="none">
+        <circle cx="180" cy="180" r="115" fill="#D9EEE6" fill-opacity=".72" />
+        <path
+          d="M142 62h76m-58 0v92l-65 112c-8 14 2 32 19 32h126c17 0 27-18 19-32l-65-112V62"
+          stroke="#176D70"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="10"
+        />
+        <path d="M109 250h142l-35-59h-72l-35 59Z" fill="#48AB91" />
+        <circle cx="153" cy="230" r="7" fill="#F8FFFC" />
+        <circle cx="183" cy="211" r="5" fill="#F8FFFC" />
+        <circle cx="206" cy="235" r="8" fill="#F8FFFC" />
+        <path
+          d="m86 107 9 9m-4-14-1 14m11-9-14-1"
+          stroke="#77B9A5"
+          stroke-linecap="round"
+          stroke-width="4"
+        />
+        <path
+          d="m266 132 10 10m-5-15-1 15m11-9-15-1"
+          stroke="#77B9A5"
+          stroke-linecap="round"
+          stroke-width="4"
+        />
+      </svg>
+      <span class="escena-login__punto escena-login__punto--uno"></span>
+      <span class="escena-login__punto escena-login__punto--dos"></span>
+    </div>
+    <div class="escena-login__pie">Conectar. Compartir. Descubrir.</div>
+  </div>
+
+  <div class="tarjeta-acceso tarjeta-acceso--login">
+    <span class="etiqueta-seccion">TU MESA DE TRABAJO TE ESPERA</span>
+    <h2>Qué bueno tenerte de vuelta</h2>
+    <p class="tarjeta-acceso__intro">Ingresa a tu cuenta para continuar.</p>
+
+    @if (errorEnvio(); as error) {
+      <div class="mensaje-error" role="alert">{{ error }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="iniciarSesion()" novalidate>
+      <app-campo-formulario
+        identificador="identificador"
+        etiqueta="Correo o nombre de usuario"
+        marcador="tu@laboratorio.com o bioquimica23"
+        autocomplete="username"
+        [control]="formulario.controls.identificador"
+        [error]="mensajeError('identificador')"
+      />
+      <app-campo-formulario
+        identificador="contrasena"
+        etiqueta="Contraseña"
+        tipo="password"
+        marcador="Tu contraseña"
+        autocomplete="current-password"
+        [control]="formulario.controls.contrasena"
+        [error]="mensajeError('contrasena')"
+      />
+      <p class="nota-seguridad">Mínimo 8 caracteres, una mayúscula y un número.</p>
+      <app-boton
+        class="boton-enviar"
+        texto="Ingresar a BarBQ"
+        tipo="submit"
+        [deshabilitado]="enviando()"
+        [anchoCompleto]="true"
+      />
+    </form>
+
+    <div class="separador"><span>COMUNIDAD BIOQUÍMICA</span></div>
+    <p class="enlace-alta">
+      ¿Todavía no tienes cuenta? <a routerLink="/registro">Únete a BarBQ</a>
+    </p>
+  </div>
+</section>

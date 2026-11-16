@@ -1,0 +1,187 @@
+<section class="pagina-detalle">
+  <a class="volver-muro" routerLink="/publicaciones">
+    <span aria-hidden="true">←</span> Volver a la comunidad
+  </a>
+
+  @if (cargandoPublicacion()) {
+    <div class="estado-detalle" role="status">
+      <span>Cargando publicación...</span>
+    </div>
+  } @else if (publicacion(); as elemento) {
+    <article class="publicacion-detalle">
+      <header class="publicacion-detalle__cabecera">
+        <app-avatar
+          [nombre]="elemento.autor.nombre + ' ' + elemento.autor.apellido"
+          [url]="
+            elemento.autor.urlImagenPerfil
+              ? urlImagenPublicacion(elemento.autor.urlImagenPerfil)
+              : null
+          "
+        />
+        <div class="publicacion-detalle__autor">
+          <strong>{{ elemento.autor.nombre }} {{ elemento.autor.apellido }}</strong>
+          <span>&#64;{{ elemento.autor.nombreUsuario }}</span>
+        </div>
+        <time [attr.datetime]="elemento.fechaCreacion">
+          {{ elemento.fechaCreacion | date: 'd MMM y, HH:mm' }}
+        </time>
+        @if (puedeEliminarPublicacion(elemento)) {
+          <button
+            class="comentario__editar boton-baja-publicacion"
+            type="button"
+            [disabled]="eliminandoPublicacion()"
+            (click)="eliminarPublicacion(elemento)"
+          >
+            {{ eliminandoPublicacion() ? 'Dando de baja…' : 'Dar de baja' }}
+          </button>
+        }
+      </header>
+      <div class="publicacion-detalle__contenido">
+        <span class="publicacion-detalle__etiqueta">PUBLICACIÓN DE LA COMUNIDAD</span>
+        <h1>{{ elemento.titulo }}</h1>
+        <p>{{ elemento.descripcion }}</p>
+        @if (elemento.urlImagen; as url) {
+          <img
+            [src]="urlImagenPublicacion(url)"
+            appImagenRespaldo
+            [alt]="'Imagen adjunta a la publicación: ' + elemento.titulo"
+          />
+        }
+      </div>
+    </article>
+
+    <section class="seccion-comentarios" id="comentarios" aria-labelledby="titulo-comentarios">
+      <header class="seccion-comentarios__encabezado">
+        <div>
+          <span class="seccion-comentarios__ceja">CONVERSACIÓN</span>
+          <h2 id="titulo-comentarios">Comentarios</h2>
+        </div>
+        <span class="seccion-comentarios__total">{{ totalComentarios() }}</span>
+      </header>
+
+      <form
+        class="formulario-comentario"
+        [formGroup]="formularioComentario"
+        (ngSubmit)="enviarComentario()"
+      >
+        <label for="mensaje-comentario">Comparte tu comentario</label>
+        <textarea
+          id="mensaje-comentario"
+          formControlName="mensaje"
+          rows="3"
+          maxlength="2000"
+          placeholder="Aporta una observación o pregunta..."
+          [attr.aria-invalid]="mensajeErrorComentario() !== null"
+          aria-describedby="error-comentario"
+        ></textarea>
+        @if (mensajeErrorComentario(); as error) {
+          <span class="formulario-comentario__error" id="error-comentario" role="alert">{{
+            error
+          }}</span>
+        }
+        <div class="formulario-comentario__pie">
+          <span>Máximo 2000 caracteres</span>
+          <app-boton
+            texto="Enviar comentario"
+            tipo="submit"
+            [deshabilitado]="enviandoComentario()"
+          />
+        </div>
+      </form>
+
+      @if (cargandoComentarios() && comentarios().length === 0) {
+        <div class="estado-detalle estado-detalle--comentarios" role="status">
+          <span>Cargando comentarios...</span>
+        </div>
+      } @else if (comentarios().length > 0) {
+        <div class="lista-comentarios">
+          @for (comentario of comentarios(); track comentario._id) {
+            <article class="comentario">
+              <app-avatar [nombre]="nombreAutor(comentario)" [url]="urlImagenAutor(comentario)" />
+              <div class="comentario__cuerpo">
+                <header class="comentario__cabecera">
+                  <div>
+                    <strong>{{ nombreAutor(comentario) }}</strong>
+                    @if (nombreUsuarioAutor(comentario); as nombreUsuario) {
+                      <span>&#64;{{ nombreUsuario }}</span>
+                    }
+                  </div>
+                  <time [attr.datetime]="comentario.fechaCreacion">
+                    {{ comentario.fechaCreacion | date: 'd MMM y, HH:mm' }}
+                  </time>
+                </header>
+
+                @if (comentarioEditando() === comentario._id) {
+                  <form
+                    class="edicion-comentario"
+                    [formGroup]="formularioEdicion"
+                    (ngSubmit)="guardarEdicion(comentario)"
+                  >
+                    <textarea
+                      [id]="'edicion-' + comentario._id"
+                      formControlName="mensaje"
+                      rows="3"
+                      maxlength="2000"
+                      [attr.aria-invalid]="mensajeErrorEdicion() !== null"
+                      [attr.aria-describedby]="'error-edicion-' + comentario._id"
+                    ></textarea>
+                    @if (mensajeErrorEdicion(); as error) {
+                      <span
+                        class="formulario-comentario__error"
+                        [id]="'error-edicion-' + comentario._id"
+                        role="alert"
+                        >{{ error }}</span
+                      >
+                    }
+                    <div class="edicion-comentario__acciones">
+                      <button type="button" class="boton-secundario" (click)="cancelarEdicion()">
+                        Cancelar
+                      </button>
+                      <app-boton
+                        texto="Guardar cambios"
+                        tipo="submit"
+                        [deshabilitado]="guardandoComentario()"
+                      />
+                    </div>
+                  </form>
+                } @else {
+                  <p class="comentario__mensaje">{{ comentario.mensaje }}</p>
+                  <div class="comentario__pie">
+                    @if (comentario.modificado) {
+                      <span class="comentario__editado">Editado</span>
+                    }
+                    @if (esAutor(comentario)) {
+                      <button
+                        type="button"
+                        class="comentario__editar"
+                        [disabled]="guardandoComentario()"
+                        (click)="iniciarEdicion(comentario)"
+                      >
+                        Editar
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="comentarios-vacios">
+          <p>Esta conversación todavía no tiene comentarios.</p>
+        </div>
+      }
+
+      @if (comentarios().length < totalComentarios()) {
+        <button
+          class="boton-cargar-mas"
+          type="button"
+          [disabled]="cargandoComentarios()"
+          (click)="cargarMasComentarios()"
+        >
+          {{ cargandoComentarios() ? 'Cargando...' : 'Cargar más' }}
+        </button>
+      }
+    </section>
+  }
+</section>

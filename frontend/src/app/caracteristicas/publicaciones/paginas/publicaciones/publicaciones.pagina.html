@@ -1,0 +1,96 @@
+<section class="pagina-publicaciones">
+  <header class="encabezado-muro">
+    <div>
+      <span class="etiqueta-seccion">EL PUNTO DE ENCUENTRO</span>
+      <h1>Comunidad</h1>
+      <p>Comparte lo que investigas, descubres y preguntas.</p>
+    </div>
+    <a class="enlace-perfil" routerLink="/mi-perfil">
+      <span class="enlace-perfil__saludo">
+        <span>Tu espacio</span>
+        <strong>{{ usuario()?.nombre ?? 'Mi perfil' }}</strong>
+      </span>
+      <span class="enlace-perfil__flecha" aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <div class="contenido-muro">
+    <aside class="columna-lateral">
+      <app-formulario-publicacion
+        [enviando]="creandoPublicacion()"
+        [reinicio]="reinicioFormulario()"
+        (publicar)="crearPublicacion($event)"
+      />
+      <section class="nota-comunidad">
+        <span class="nota-comunidad__icono" aria-hidden="true">✦</span>
+        <div>
+          <strong>Ciencia en comunidad</strong>
+          <p>Comparte con respeto, curiosidad y rigor.</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="seccion-publicaciones" aria-label="Publicaciones de la comunidad">
+      <div class="controles-muro">
+        <div>
+          <span class="controles-muro__etiqueta">EL MURO</span>
+          <h2>Conversaciones recientes</h2>
+        </div>
+        <label class="selector-orden">
+          <span>Ordenar:</span>
+          <select [value]="orden()" (change)="cambiarOrden($event)">
+            <option value="fecha">Más recientes</option>
+            <option value="meGusta">Más me gusta</option>
+          </select>
+        </label>
+      </div>
+
+      @if (cargandoListado()) {
+        <div class="estado-cargando" role="status">
+          <span class="estado-cargando__rueda"></span>
+          <span>Cargando publicaciones...</span>
+        </div>
+      } @else if (publicaciones().length > 0) {
+        <div class="lista-publicaciones">
+          @for (publicacion of publicaciones(); track publicacion._id) {
+            <app-tarjeta-publicacion
+              [publicacion]="publicacion"
+              [idUsuarioActual]="usuario()?._id ?? ''"
+              [perfilActual]="usuario()?.perfil ?? 'usuario'"
+              [enProceso]="publicacionEnProceso() === publicacion._id"
+              (cambiarMeGusta)="cambiarMeGusta($event)"
+              (eliminar)="solicitarEliminacion($event)"
+            />
+          }
+        </div>
+        <nav class="paginacion" aria-label="Paginación de publicaciones">
+          <button
+            type="button"
+            [disabled]="!tienePaginaAnterior() || cargandoListado()"
+            (click)="cambiarPagina(-1)"
+          >
+            <span aria-hidden="true">←</span> Anterior
+          </button>
+          <span>
+            Página {{ paginaActual() }} de {{ paginasTotales() }}
+            <span class="paginacion__total">· {{ total() }} publicaciones</span>
+          </span>
+          <button
+            type="button"
+            [disabled]="!tienePaginaSiguiente() || cargandoListado()"
+            (click)="cambiarPagina(1)"
+          >
+            Siguiente <span aria-hidden="true">→</span>
+          </button>
+        </nav>
+      } @else {
+        <div class="estado-vacio">
+          <span class="estado-vacio__icono" aria-hidden="true">✳</span>
+          <span class="estado-vacio__ceja">PRIMERA PÁGINA EN BLANCO</span>
+          <h2>La próxima conversación puede ser tuya.</h2>
+          <p>Comparte una pregunta, un hallazgo o una experiencia de laboratorio.</p>
+        </div>
+      }
+    </section>
+  </div>
+</section>

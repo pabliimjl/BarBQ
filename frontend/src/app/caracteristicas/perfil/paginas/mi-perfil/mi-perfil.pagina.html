@@ -1,0 +1,108 @@
+<section class="pagina-perfil">
+  <div class="perfil-encabezado">
+    <div>
+      <span class="etiqueta-seccion">TU IDENTIDAD EN BARBQ</span>
+      <h1>Mi perfil</h1>
+      <p>Tu recorrido y tus intereses dentro de la comunidad.</p>
+    </div>
+  </div>
+
+  @if (autenticacion.usuarioActual(); as usuario) {
+    <article class="tarjeta-perfil">
+      <div class="tarjeta-perfil__franja"></div>
+      <div class="tarjeta-perfil__contenido">
+        <app-avatar
+          class="tarjeta-perfil__avatar"
+          tamano="grande"
+          [nombre]="usuario.nombre + ' ' + usuario.apellido"
+          [url]="urlImagen()"
+        />
+        <div class="tarjeta-perfil__datos">
+          <span class="insignia">{{
+            usuario.perfil === 'administrador' ? 'ADMINISTRADOR' : 'COMUNIDAD BARBQ'
+          }}</span>
+          <h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2>
+          <p class="nombre-usuario">&#64;{{ usuario.nombreUsuario }}</p>
+          <p class="descripcion">{{ usuario.descripcionBreve }}</p>
+          <div class="datos-contacto">
+            <span><span class="dato-icono" aria-hidden="true">✉</span>{{ usuario.correo }}</span>
+            <span
+              ><span class="dato-icono" aria-hidden="true">⌁</span
+              >{{ usuario.fechaNacimiento | date: 'longDate' }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </article>
+  } @else {
+    <article class="perfil-vacio">
+      <span class="perfil-vacio__icono" aria-hidden="true">◎</span>
+      <h2>Tu perfil aparecerá aquí</h2>
+      <p>Vuelve a iniciar sesión para cargar tus datos.</p>
+    </article>
+  }
+
+  <section class="actividad">
+    <div class="actividad__encabezado">
+      <span class="etiqueta-seccion">TU ACTIVIDAD</span>
+      <div>
+        <h2>Un laboratorio de ideas</h2>
+        <p>Tus tres publicaciones más recientes.</p>
+      </div>
+    </div>
+
+    @if (cargandoPublicaciones()) {
+      <div class="actividad__estado" role="status">
+        <span class="actividad__rueda"></span>
+        <span>Cargando tus publicaciones...</span>
+      </div>
+    } @else if (publicaciones().length > 0) {
+      <div class="actividad__lista">
+        @for (publicacion of publicaciones(); track publicacion._id) {
+          <div class="actividad__publicacion">
+            <app-tarjeta-publicacion
+              [publicacion]="publicacion"
+              [idUsuarioActual]="autenticacion.usuarioActual()?._id ?? ''"
+              [perfilActual]="autenticacion.usuarioActual()?.perfil ?? 'usuario'"
+              [enProceso]="publicacionEnProceso() === publicacion._id"
+              (cambiarMeGusta)="cambiarMeGusta($event)"
+              (eliminar)="solicitarEliminacion($event)"
+            />
+            <section
+              class="comentarios-preparados"
+              [attr.aria-label]="'Comentarios de ' + publicacion.titulo"
+            >
+              <div class="comentarios-preparados__encabezado">
+                <strong>Comentarios recientes</strong>
+                <span> {{ comentariosRecientes(publicacion).length }} recientes </span>
+              </div>
+              @if (comentariosRecientes(publicacion).length > 0) {
+                <div class="comentarios-preparados__lista">
+                  @for (comentario of comentariosRecientes(publicacion); track comentario._id) {
+                    <p>
+                      <strong>{{ nombreAutorComentario(comentario) }}:</strong>
+                      {{ comentario.mensaje }}
+                      @if (comentario.modificado) {
+                        <span class="comentarios-preparados__editado">(Editado)</span>
+                      }
+                    </p>
+                  }
+                </div>
+              } @else {
+                <p>Aún no hay comentarios en esta publicación.</p>
+              }
+              <a [routerLink]="['/publicacion', publicacion._id]" fragment="comentarios">
+                Ver conversación
+              </a>
+            </section>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="actividad__vacio">
+        <span aria-hidden="true">✳</span>
+        <p>Tus publicaciones y aportes aparecerán aquí.</p>
+      </div>
+    }
+  </section>
+</section>

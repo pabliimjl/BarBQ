@@ -1,0 +1,92 @@
+<article class="tarjeta-publicacion">
+  <header class="tarjeta-publicacion__cabecera">
+    <app-avatar [nombre]="nombreAutor()" [url]="urlImagenAutor()" />
+    <div class="tarjeta-publicacion__autor">
+      <strong>{{ nombreAutor() }}</strong>
+      <span>&#64;{{ publicacion().autor.nombreUsuario }}</span>
+    </div>
+    <time [attr.datetime]="publicacion().fechaCreacion">
+      <span [title]="publicacion().fechaCreacion | date: 'd MMM y, HH:mm'">
+        {{ publicacion().fechaCreacion | tiempoRelativo }}
+      </span>
+    </time>
+    @if (puedeEliminar()) {
+      <button
+        class="tarjeta-publicacion__eliminar"
+        type="button"
+        [disabled]="enProceso()"
+        aria-label="Eliminar publicación"
+        (click)="solicitarEliminacion()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.7"
+          />
+        </svg>
+      </button>
+    }
+  </header>
+
+  <a
+    class="tarjeta-publicacion__contenido tarjeta-publicacion__enlace-detalle"
+    [routerLink]="['/publicacion', publicacion()._id]"
+    [attr.aria-label]="'Abrir publicación: ' + publicacion().titulo"
+  >
+    <h2>{{ publicacion().titulo }}</h2>
+    <p>{{ publicacion().descripcion | truncarTexto: 320 }}</p>
+    @if (urlImagenPublicacion(); as imagen) {
+      <img
+        class="tarjeta-publicacion__imagen"
+        [src]="imagen"
+        appImagenRespaldo
+        [alt]="'Imagen adjunta a la publicación: ' + publicacion().titulo"
+      />
+    }
+  </a>
+
+  <footer class="tarjeta-publicacion__pie">
+    <button
+      class="accion-me-gusta"
+      [class.accion-me-gusta--activo]="leGusta()"
+      type="button"
+      [disabled]="enProceso()"
+      [attr.aria-pressed]="leGusta()"
+      (click)="solicitarCambioMeGusta()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M20.8 8.8c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.8"
+        />
+      </svg>
+      <span>{{ leGusta() ? 'Te gusta' : 'Me gusta' }}</span>
+      <span class="accion-me-gusta__contador">{{ publicacion().cantidadMeGusta }}</span>
+    </button>
+    <a
+      class="tarjeta-publicacion__comentarios"
+      [routerLink]="['/publicacion', publicacion()._id]"
+      fragment="comentarios"
+      [attr.aria-label]="'Ver comentarios de ' + publicacion().titulo"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+        />
+      </svg>
+      {{ publicacion().comentarios?.length ?? 0 }}
+      {{ (publicacion().comentarios?.length ?? 0) === 1 ? 'comentario' : 'comentarios' }}
+    </a>
+  </footer>
+</article>
