@@ -1,5 +1,7 @@
 import { isDevMode } from '@angular/core';
 
-export const URL_API = isDevMode()
+const URL_API_CONFIGURADA = isDevMode()
   ? 'http://localhost:3000'
-  : 'https://TU-BACKEND.vercel.app';
+  : 'https://backend-fawn-rho-1oso2ceq80.vercel.app/';
+
+export const URL_API = URL_API_CONFIGURADA.replace(/\/+$/, '');
