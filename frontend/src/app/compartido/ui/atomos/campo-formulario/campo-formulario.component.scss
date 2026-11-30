@@ -13,6 +13,10 @@
   font-weight: 700;
 }
 
+.campo__contenedor-entrada {
+  position: relative;
+}
+
 .campo__entrada {
   width: 100%;
   min-height: 3.1rem;
@@ -26,6 +30,47 @@
     border-color 150ms ease,
     box-shadow 150ms ease,
     background 150ms ease;
+}
+
+.campo__entrada--con-visibilidad {
+  padding-right: 3rem;
+}
+
+.campo__alternar-visibilidad {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #607983;
+  cursor: pointer;
+}
+
+.campo__alternar-visibilidad:hover {
+  background: #eaf3f0;
+  color: #246a67;
+}
+
+.campo__alternar-visibilidad:focus-visible {
+  outline: 3px solid rgb(22 141 125 / 30%);
+  outline-offset: 2px;
+}
+
+.campo__alternar-visibilidad svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
 .campo__entrada::placeholder {

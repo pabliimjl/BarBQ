@@ -1,10 +1,11 @@
 import { Component, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { AlternarVisibilidadContrasenaDirective } from '../../../directivas/alternar-visibilidad-contrasena.directive';
 
 @Component({
   selector: 'app-campo-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AlternarVisibilidadContrasenaDirective],
   templateUrl: './campo-formulario.component.html',
   styleUrl: './campo-formulario.component.scss',
 })

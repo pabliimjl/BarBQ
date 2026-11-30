@@ -11,16 +11,42 @@
       rows="4"
     ></textarea>
   } @else {
-    <input
-      class="campo__entrada"
-      [id]="identificador()"
-      [type]="tipo()"
-      [formControl]="control()"
-      [placeholder]="marcador()"
-      [attr.autocomplete]="autocomplete() || null"
-      [attr.aria-invalid]="!!error()"
-      [attr.aria-describedby]="error() ? identificador() + '-error' : null"
-    />
+    <div class="campo__contenedor-entrada">
+      <input
+        class="campo__entrada"
+        [class.campo__entrada--con-visibilidad]="tipo() === 'password'"
+        [id]="identificador()"
+        [type]="tipo()"
+        #entradaContrasena
+        [formControl]="control()"
+        [placeholder]="marcador()"
+        [attr.autocomplete]="autocomplete() || null"
+        [attr.aria-invalid]="!!error()"
+        [attr.aria-describedby]="error() ? identificador() + '-error' : null"
+      />
+      @if (tipo() === 'password') {
+        <button
+          class="campo__alternar-visibilidad"
+          type="button"
+          [appAlternarVisibilidadContrasena]="entradaContrasena"
+          #alternarContrasena="appAlternarVisibilidadContrasena"
+          aria-label="Mostrar contraseña"
+          aria-pressed="false"
+        >
+          @if (alternarContrasena.visible()) {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+              <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10.7 10.7 0 0 0 4.1-.8" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          }
+        </button>
+      }
+    </div>
   }
   @if (error(); as mensaje) {
     <span class="campo__error" [id]="identificador() + '-error'">{{ mensaje }}</span>
