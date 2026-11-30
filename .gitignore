@@ -1,9 +1,12 @@
 # Documentacion interna
 docs/
+!docs/
+docs/*
 .github/
 *.md
 !README.md
 !**/README.md
+!docs/explicacion_outliers.md
 
 # Variables de entorno
 .env
@@ -12,3 +15,4 @@ docs/
 # Dependencias y cache de Angular
 node_modules/
 .angular/
+referencia-catedra/

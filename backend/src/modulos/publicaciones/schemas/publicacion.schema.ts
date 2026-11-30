@@ -3,6 +3,17 @@ import { HydratedDocument, Types } from 'mongoose';
 
 export type PublicacionDocument = HydratedDocument<Publicacion>;
 
+@Schema({ _id: false })
+export class MeGustaConFecha {
+  @Prop({ type: Types.ObjectId, ref: 'Usuario', required: true })
+  usuario: Types.ObjectId;
+
+  @Prop({ type: Date, required: true, default: Date.now })
+  fecha: Date;
+}
+
+const MeGustaConFechaSchema = SchemaFactory.createForClass(MeGustaConFecha);
+
 @Schema({
   timestamps: { createdAt: 'fechaCreacion', updatedAt: 'fechaActualizacion' },
 })
@@ -21,6 +32,9 @@ export class Publicacion {
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Usuario' }], default: [] })
   meGusta: Types.ObjectId[];
+
+  @Prop({ type: [MeGustaConFechaSchema], default: [] })
+  meGustaConFecha: MeGustaConFecha[];
 
   @Prop({ type: Number, default: 0, min: 0 })
   cantidadMeGusta: number;

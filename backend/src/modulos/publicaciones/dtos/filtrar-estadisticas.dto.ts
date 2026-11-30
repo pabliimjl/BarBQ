@@ -1,11 +1,15 @@
-import { IsDateString, IsNotEmpty } from 'class-validator';
+import { IsDateString, IsMongoId, IsOptional } from 'class-validator';
 
 export class FiltrarEstadisticasDto {
+  @IsOptional()
   @IsDateString()
-  @IsNotEmpty()
-  fechaDesde: string;
+  fechaDesde?: string;
 
+  @IsOptional()
   @IsDateString()
-  @IsNotEmpty()
-  fechaHasta: string;
+  fechaHasta?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  usuarioId?: string;
 }

@@ -1,8 +1,14 @@
 <article class="tarjeta-publicacion">
   <header class="tarjeta-publicacion__cabecera">
-    <app-avatar [nombre]="nombreAutor()" [url]="urlImagenAutor()" />
+    <a
+      class="tarjeta-publicacion__enlace-autor"
+      [routerLink]="rutaPerfilAutor()"
+      [attr.aria-label]="'Ver el perfil de ' + nombreAutor()"
+    >
+      <app-avatar [nombre]="nombreAutor()" [url]="urlImagenAutor()" />
+    </a>
     <div class="tarjeta-publicacion__autor">
-      <strong>{{ nombreAutor() }}</strong>
+      <a [routerLink]="rutaPerfilAutor()">{{ nombreAutor() }}</a>
       <span>&#64;{{ publicacion().autor.nombreUsuario }}</span>
     </div>
     <time [attr.datetime]="publicacion().fechaCreacion">

@@ -181,5 +181,167 @@
         </p>
       }
     </article>
+
+    <article class="grafico">
+      <header class="grafico__encabezado">
+        <div>
+          <span class="ceja">AUTENTICACIÓN</span>
+          <h2>Ingresos por usuario</h2>
+        </div>
+        <span class="grafico__tipo">Barras</span>
+      </header>
+      @if (ingresosPorUsuario().length > 0) {
+        <div class="grafico__desplazable">
+          <svg
+            class="grafico__svg"
+            [style.width.px]="anchoGraficoIngresos()"
+            [attr.viewBox]="'0 0 ' + anchoGraficoIngresos() + ' 270'"
+            role="img"
+            aria-label="Gráfico de barras con la cantidad de inicios de sesión por usuario"
+          >
+            <line x1="30" y1="220" [attr.x2]="anchoGraficoIngresos() - 20" y2="220" class="eje" />
+            @for (dato of ingresosPorUsuario(); track dato.usuarioId; let indice = $index) {
+              <rect
+                [attr.x]="posicionBarraIngresos(indice) - 19"
+                [attr.y]="220 - alturaBarraIngresos(dato.cantidadIngresos)"
+                width="38"
+                [attr.height]="alturaBarraIngresos(dato.cantidadIngresos)"
+                rx="8"
+                class="barra"
+              />
+              <text
+                [attr.x]="posicionBarraIngresos(indice)"
+                [attr.y]="210 - alturaBarraIngresos(dato.cantidadIngresos)"
+                text-anchor="middle"
+                class="valor"
+              >
+                {{ dato.cantidadIngresos }}
+              </text>
+              <text
+                [attr.x]="posicionBarraIngresos(indice)"
+                y="244"
+                text-anchor="middle"
+                class="etiqueta"
+              >
+                {{
+                  dato.nombreUsuario.length > 12
+                    ? dato.nombreUsuario.slice(0, 11) + '…'
+                    : dato.nombreUsuario
+                }}
+              </text>
+            }
+          </svg>
+        </div>
+      } @else {
+        <p class="sin-datos">
+          {{ cargando() ? 'Cargando datos…' : 'No hay ingresos en este rango.' }}
+        </p>
+      }
+    </article>
+
+    <article class="grafico grafico--dona">
+      <header class="grafico__encabezado">
+        <div>
+          <span class="ceja">PERFILES</span>
+          <h2>Visitas recibidas</h2>
+        </div>
+        <span class="grafico__tipo grafico__tipo--dona">Dona</span>
+      </header>
+      @if (visitasAmiPerfil().length > 0) {
+        <div class="dona">
+          <svg
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label="Gráfico de dona con las visitas recibidas por perfil"
+          >
+            <circle cx="60" cy="60" r="40" class="dona__fondo" />
+            @for (dato of visitasAmiPerfil(); track dato.usuarioId; let indice = $index) {
+              <circle
+                cx="60"
+                cy="60"
+                r="40"
+                fill="none"
+                [attr.stroke]="colorDona(indice)"
+                [attr.stroke-dasharray]="trazoDonaVisitas(indice)"
+                [attr.stroke-dashoffset]="desplazamientoDonaVisitas(indice)"
+                stroke-width="15"
+                transform="rotate(-90 60 60)"
+              />
+            }
+            <text x="60" y="58" text-anchor="middle" class="dona__total">
+              {{ totalVisitas() }}
+            </text>
+            <text x="60" y="72" text-anchor="middle" class="dona__rotulo">visitas</text>
+          </svg>
+          <ul class="leyenda-dona">
+            @for (dato of visitasAmiPerfil(); track dato.usuarioId; let indice = $index) {
+              <li>
+                <span class="leyenda-dona__punto" [style.background]="colorDona(indice)"></span>
+                <span class="leyenda-dona__titulo" [title]="dato.nombreUsuario">
+                  &#64;{{ dato.nombreUsuario }}
+                </span>
+                <strong>{{ dato.cantidadVisitas }}</strong>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="sin-datos">
+          {{ cargando() ? 'Cargando datos…' : 'No hay visitas en este rango.' }}
+        </p>
+      }
+    </article>
+
+    <article class="grafico">
+      <header class="grafico__encabezado">
+        <div>
+          <span class="ceja">RECONOCIMIENTO</span>
+          <h2>Me gusta por día</h2>
+        </div>
+        <span class="grafico__tipo grafico__tipo--linea">Líneas</span>
+      </header>
+      @if (meGustaPorDia().length > 0) {
+        <div class="grafico__desplazable">
+          <svg
+            class="grafico__svg"
+            [style.width.px]="anchoGraficoMeGusta()"
+            [attr.viewBox]="'0 0 ' + anchoGraficoMeGusta() + ' 280'"
+            role="img"
+            aria-label="Gráfico de líneas con la cantidad de me gusta otorgados por día"
+          >
+            <line x1="40" y1="222" [attr.x2]="anchoGraficoMeGusta() - 40" y2="222" class="eje" />
+            <path [attr.d]="trazoMeGusta()" class="linea" />
+            @for (dato of meGustaPorDia(); track dato.fecha; let indice = $index) {
+              <circle
+                [attr.cx]="posicionPuntoMeGusta(indice)"
+                [attr.cy]="alturaPuntoMeGusta(dato.cantidadMeGusta)"
+                r="5"
+                class="punto"
+              />
+              <text
+                [attr.x]="posicionPuntoMeGusta(indice)"
+                [attr.y]="alturaPuntoMeGusta(dato.cantidadMeGusta) - 12"
+                text-anchor="middle"
+                class="valor"
+              >
+                {{ dato.cantidadMeGusta }}
+              </text>
+              <text
+                [attr.x]="posicionPuntoMeGusta(indice)"
+                y="247"
+                text-anchor="middle"
+                class="etiqueta"
+              >
+                {{ formatoFecha(dato.fecha) }}
+              </text>
+            }
+          </svg>
+        </div>
+      } @else {
+        <p class="sin-datos">
+          {{ cargando() ? 'Cargando datos…' : 'No hay Me gusta en este rango.' }}
+        </p>
+      }
+    </article>
   </div>
 </section>

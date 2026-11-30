@@ -201,6 +201,15 @@ export class DetallePublicacionPagina implements OnInit {
     return typeof comentario.autor === 'string' ? null : comentario.autor.nombreUsuario;
   }
 
+  protected rutaPerfilAutor(comentario: Comentario): string | string[] | null {
+    const autorId =
+      typeof comentario.autor === 'string' ? comentario.autor : comentario.autor._id;
+    if (!autorId) {
+      return null;
+    }
+    return autorId === this.usuario()?._id ? '/mi-perfil' : ['/perfil', autorId];
+  }
+
   protected urlImagenAutor(comentario: Comentario): string | null {
     if (typeof comentario.autor === 'string' || !comentario.autor.urlImagenPerfil) {
       return null;
@@ -215,6 +224,13 @@ export class DetallePublicacionPagina implements OnInit {
   protected esAutor(comentario: Comentario): boolean {
     const autorId = typeof comentario.autor === 'string' ? comentario.autor : comentario.autor._id;
     return autorId === this.usuario()?._id;
+  }
+
+  protected rutaPerfilAutorPublicacion(): string | string[] {
+    const autorId = this.publicacion()?.autor._id;
+    return autorId && autorId === this.usuario()?._id
+      ? '/mi-perfil'
+      : ['/perfil', autorId ?? ''];
   }
 
   protected mensajeErrorComentario(): string | null {

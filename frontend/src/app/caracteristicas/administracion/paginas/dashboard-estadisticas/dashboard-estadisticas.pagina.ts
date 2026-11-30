@@ -4,7 +4,10 @@ import { forkJoin, firstValueFrom } from 'rxjs';
 import {
   ConteoComentariosFecha,
   ConteoComentariosPublicacion,
+  ConteoIngresosUsuario,
+  ConteoMeGustaFecha,
   ConteoPublicacionesUsuario,
+  ConteoVisitasPerfil,
 } from '../../../../nucleo/modelos/administracion.model';
 import { AdministracionService } from '../../../../nucleo/servicios/administracion.service';
 import { ModalServicio } from '../../../../nucleo/servicios/modal-servicio.service';
@@ -38,6 +41,9 @@ export class DashboardEstadisticasPagina implements OnInit {
   protected readonly publicacionesPorUsuario = signal<ConteoPublicacionesUsuario[]>([]);
   protected readonly comentariosEnTiempo = signal<ConteoComentariosFecha[]>([]);
   protected readonly comentariosPorPublicacion = signal<ConteoComentariosPublicacion[]>([]);
+  protected readonly ingresosPorUsuario = signal<ConteoIngresosUsuario[]>([]);
+  protected readonly visitasAmiPerfil = signal<ConteoVisitasPerfil[]>([]);
+  protected readonly meGustaPorDia = signal<ConteoMeGustaFecha[]>([]);
   protected readonly fechaDesdeInicial = fechaLocal(this.primerDiaMes);
   protected readonly fechaHastaInicial = fechaLocal(this.hoy);
   protected readonly formularioFechas = this.formularioConstructor.group({
@@ -76,11 +82,17 @@ export class DashboardEstadisticasPagina implements OnInit {
             fechaDesde,
             fechaHasta,
           ),
+          ingresos: this.administracion.obtenerIngresosPorUsuario(fechaDesde, fechaHasta),
+          visitas: this.administracion.obtenerVisitasAmiPerfil(fechaDesde, fechaHasta),
+          meGusta: this.administracion.obtenerMeGustaPorDia(fechaDesde, fechaHasta),
         }),
       );
       this.publicacionesPorUsuario.set(datos.publicaciones);
       this.comentariosEnTiempo.set(datos.comentarios);
       this.comentariosPorPublicacion.set(datos.comentariosPorPublicacion);
+      this.ingresosPorUsuario.set(datos.ingresos);
+      this.visitasAmiPerfil.set(datos.visitas);
+      this.meGustaPorDia.set(datos.meGusta);
     } catch (error: unknown) {
       this.modal.mostrar(
         obtenerMensajeHttp(error, 'No pudimos cargar las estadísticas.'),
@@ -168,5 +180,71 @@ export class DashboardEstadisticasPagina implements OnInit {
 
   protected colorDona(indice: number): string {
     return this.coloresDona[indice % this.coloresDona.length];
+  }
+
+  protected alturaBarraIngresos(valor: number): number {
+    const maximo = Math.max(
+      1,
+      ...this.ingresosPorUsuario().map((dato) => dato.cantidadIngresos),
+    );
+    return Math.max(4, (valor / maximo) * 170);
+  }
+
+  protected anchoGraficoIngresos(): number {
+    return Math.max(700, this.ingresosPorUsuario().length * 82);
+  }
+
+  protected posicionBarraIngresos(indice: number): number {
+    const espacio =
+      this.anchoGraficoIngresos() / Math.max(1, this.ingresosPorUsuario().length);
+    return espacio * indice + espacio / 2;
+  }
+
+  protected totalVisitas(): number {
+    return this.visitasAmiPerfil().reduce(
+      (total, dato) => total + dato.cantidadVisitas,
+      0,
+    );
+  }
+
+  protected trazoDonaVisitas(indice: number): string {
+    const total = this.totalVisitas();
+    const actual = this.visitasAmiPerfil()[indice]?.cantidadVisitas ?? 0;
+    const segmento = total > 0 ? (actual / total) * CIRCUNFERENCIA_DONA : 0;
+    return `${segmento} ${CIRCUNFERENCIA_DONA - segmento}`;
+  }
+
+  protected desplazamientoDonaVisitas(indice: number): number {
+    const total = this.totalVisitas();
+    const anteriores = this.visitasAmiPerfil()
+      .slice(0, indice)
+      .reduce((suma, dato) => suma + dato.cantidadVisitas, 0);
+    return total > 0 ? -(anteriores / total) * CIRCUNFERENCIA_DONA : 0;
+  }
+
+  protected alturaPuntoMeGusta(valor: number): number {
+    const maximo = Math.max(1, ...this.meGustaPorDia().map((dato) => dato.cantidadMeGusta));
+    return 222 - (valor / maximo) * 170;
+  }
+
+  protected posicionPuntoMeGusta(indice: number): number {
+    const longitud = this.meGustaPorDia().length;
+    if (longitud <= 1) {
+      return 50;
+    }
+    return 50 + (indice * (this.anchoGraficoMeGusta() - 100)) / (longitud - 1);
+  }
+
+  protected anchoGraficoMeGusta(): number {
+    return Math.max(700, this.meGustaPorDia().length * 62);
+  }
+
+  protected trazoMeGusta(): string {
+    return this.meGustaPorDia()
+      .map(
+        (dato, indice) =>
+          `${indice === 0 ? 'M' : 'L'} ${this.posicionPuntoMeGusta(indice)} ${this.alturaPuntoMeGusta(dato.cantidadMeGusta)}`,
+      )
+      .join(' ');
   }
 }

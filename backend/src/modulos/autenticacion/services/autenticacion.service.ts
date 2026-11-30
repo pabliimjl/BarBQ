@@ -8,7 +8,8 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcrypt';
 import { MongoServerError } from 'mongodb';
-import { Types } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
 import { AlmacenamientoImagenesService } from '../../../comun/almacenamiento-imagenes/almacenamiento-imagenes.service.js';
 import {
   Usuario,
@@ -17,6 +18,7 @@ import {
 import { UsuariosService } from '../../usuarios/services/usuarios.service.js';
 import { LoginDto } from '../dtos/login.dto.js';
 import { RegistroDto } from '../dtos/registro.dto.js';
+import { Ingreso } from '../schemas/ingreso.schema.js';
 
 type DatosToken = {
   id?: string;
@@ -36,6 +38,8 @@ export class AutenticacionService {
     private readonly jwtService: JwtService,
     private readonly configuracion: ConfigService,
     private readonly almacenamientoImagenes: AlmacenamientoImagenesService,
+    @InjectModel(Ingreso.name)
+    private readonly modeloIngreso: Model<Ingreso>,
   ) {}
 
   async registrar(
@@ -105,6 +109,7 @@ export class AutenticacionService {
         'Tu cuenta ha sido deshabilitada por un administrador.',
       );
     }
+    await this.modeloIngreso.create({ usuario: usuario._id });
     return this.crearRespuesta(usuario);
   }
 

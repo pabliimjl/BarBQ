@@ -26,3 +26,24 @@ export interface ConteoComentariosPublicacion {
   titulo: string;
   cantidadComentarios: number;
 }
+
+export interface ConteoIngresosUsuario {
+  usuarioId: string;
+  nombre: string;
+  apellido: string;
+  nombreUsuario: string;
+  cantidadIngresos: number;
+}
+
+export interface ConteoVisitasPerfil {
+  usuarioId: string;
+  nombre: string;
+  apellido: string;
+  nombreUsuario: string;
+  cantidadVisitas: number;
+}
+
+export interface ConteoMeGustaFecha {
+  fecha: string;
+  cantidadMeGusta: number;
+}

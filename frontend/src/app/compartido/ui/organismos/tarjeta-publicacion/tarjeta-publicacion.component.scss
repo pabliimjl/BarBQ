@@ -23,9 +23,27 @@
   gap: 0.22rem;
 }
 
-.tarjeta-publicacion__autor strong {
+.tarjeta-publicacion__enlace-autor {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.tarjeta-publicacion__autor a {
   color: #214750;
   font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.tarjeta-publicacion__autor a:hover {
+  color: #168d7d;
+}
+
+.tarjeta-publicacion__autor a:focus-visible,
+.tarjeta-publicacion__enlace-autor:focus-visible {
+  outline: 3px solid rgb(22 141 125 / 35%);
+  outline-offset: 3px;
 }
 
 .tarjeta-publicacion__autor span,

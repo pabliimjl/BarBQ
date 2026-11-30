@@ -80,7 +80,17 @@
                 <div class="comentarios-preparados__lista">
                   @for (comentario of comentariosRecientes(publicacion); track comentario._id) {
                     <p>
-                      <strong>{{ nombreAutorComentario(comentario) }}:</strong>
+                      @if (rutaPerfilAutorComentario(comentario); as rutaAutor) {
+                        <strong>
+                          <a
+                            [routerLink]="rutaAutor"
+                            style="color: inherit; text-decoration: none"
+                            >{{ nombreAutorComentario(comentario) }}</a
+                          >
+                        </strong>
+                      } @else {
+                        <strong>{{ nombreAutorComentario(comentario) }}</strong>
+                      }:
                       {{ comentario.mensaje }}
                       @if (comentario.modificado) {
                         <span class="comentarios-preparados__editado">(Editado)</span>

@@ -166,6 +166,7 @@ export class PublicacionesService {
         },
         {
           $addToSet: { meGusta: idUsuario },
+          $push: { meGustaConFecha: { usuario: idUsuario, fecha: new Date() } },
           $inc: { cantidadMeGusta: 1 },
         },
         { new: true, runValidators: true },
@@ -195,7 +196,10 @@ export class PublicacionesService {
           meGusta: idUsuario,
         },
         {
-          $pull: { meGusta: idUsuario },
+          $pull: {
+            meGusta: idUsuario,
+            meGustaConFecha: { usuario: idUsuario },
+          },
           $inc: { cantidadMeGusta: -1 },
         },
         { new: true, runValidators: true },

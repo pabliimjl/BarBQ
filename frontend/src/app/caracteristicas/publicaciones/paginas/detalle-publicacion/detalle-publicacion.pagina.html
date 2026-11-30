@@ -10,16 +10,31 @@
   } @else if (publicacion(); as elemento) {
     <article class="publicacion-detalle">
       <header class="publicacion-detalle__cabecera">
-        <app-avatar
-          [nombre]="elemento.autor.nombre + ' ' + elemento.autor.apellido"
-          [url]="
-            elemento.autor.urlImagenPerfil
-              ? urlImagenPublicacion(elemento.autor.urlImagenPerfil)
-              : null
+        <a
+          class="publicacion-detalle__enlace-autor"
+          [routerLink]="rutaPerfilAutorPublicacion()"
+          [attr.aria-label]="
+            'Ver el perfil de ' + elemento.autor.nombre + ' ' + elemento.autor.apellido
           "
-        />
+        >
+          <app-avatar
+            [nombre]="elemento.autor.nombre + ' ' + elemento.autor.apellido"
+            [url]="
+              elemento.autor.urlImagenPerfil
+                ? urlImagenPublicacion(elemento.autor.urlImagenPerfil)
+                : null
+            "
+          />
+        </a>
         <div class="publicacion-detalle__autor">
-          <strong>{{ elemento.autor.nombre }} {{ elemento.autor.apellido }}</strong>
+          <strong>
+            <a
+              [routerLink]="rutaPerfilAutorPublicacion()"
+              style="color: inherit; text-decoration: none"
+            >
+              {{ elemento.autor.nombre }} {{ elemento.autor.apellido }}
+            </a>
+          </strong>
           <span>&#64;{{ elemento.autor.nombreUsuario }}</span>
         </div>
         <time [attr.datetime]="elemento.fechaCreacion">
@@ -97,11 +112,35 @@
         <div class="lista-comentarios">
           @for (comentario of comentarios(); track comentario._id) {
             <article class="comentario">
-              <app-avatar [nombre]="nombreAutor(comentario)" [url]="urlImagenAutor(comentario)" />
+              @if (rutaPerfilAutor(comentario); as rutaAutor) {
+                <a
+                  class="comentario__enlace-autor"
+                  [routerLink]="rutaAutor"
+                  [attr.aria-label]="'Ver el perfil de ' + nombreAutor(comentario)"
+                >
+                  <app-avatar
+                    [nombre]="nombreAutor(comentario)"
+                    [url]="urlImagenAutor(comentario)"
+                  />
+                </a>
+              } @else {
+                <app-avatar [nombre]="nombreAutor(comentario)" [url]="urlImagenAutor(comentario)" />
+              }
               <div class="comentario__cuerpo">
                 <header class="comentario__cabecera">
                   <div>
-                    <strong>{{ nombreAutor(comentario) }}</strong>
+                    @if (rutaPerfilAutor(comentario); as rutaAutor) {
+                      <strong>
+                        <a
+                          [routerLink]="rutaAutor"
+                          style="color: inherit; text-decoration: none"
+                        >
+                          {{ nombreAutor(comentario) }}
+                        </a>
+                      </strong>
+                    } @else {
+                      <strong>{{ nombreAutor(comentario) }}</strong>
+                    }
                     @if (nombreUsuarioAutor(comentario); as nombreUsuario) {
                       <span>&#64;{{ nombreUsuario }}</span>
                     }

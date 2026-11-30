@@ -45,12 +45,7 @@
         </label>
       </div>
 
-      @if (cargandoListado()) {
-        <div class="estado-cargando" role="status">
-          <span class="estado-cargando__rueda"></span>
-          <span>Cargando publicaciones...</span>
-        </div>
-      } @else if (publicaciones().length > 0) {
+      @if (publicaciones().length > 0) {
         <div class="lista-publicaciones">
           @for (publicacion of publicaciones(); track publicacion._id) {
             <app-tarjeta-publicacion
@@ -63,26 +58,32 @@
             />
           }
         </div>
-        <nav class="paginacion" aria-label="Paginación de publicaciones">
-          <button
-            type="button"
-            [disabled]="!tienePaginaAnterior() || cargandoListado()"
-            (click)="cambiarPagina(-1)"
-          >
-            <span aria-hidden="true">←</span> Anterior
+        @if (cargandoListado()) {
+          <div class="estado-cargando estado-cargando--compacto" role="status">
+            <span class="estado-cargando__rueda"></span>
+            <span>Cargando más publicaciones...</span>
+          </div>
+        } @else if (errorCargaListado()) {
+          <button class="reintentar-listado" type="button" (click)="reintentarCarga()">
+            Reintentar carga
           </button>
-          <span>
-            Página {{ paginaActual() }} de {{ paginasTotales() }}
-            <span class="paginacion__total">· {{ total() }} publicaciones</span>
-          </span>
-          <button
-            type="button"
-            [disabled]="!tienePaginaSiguiente() || cargandoListado()"
-            (click)="cambiarPagina(1)"
-          >
-            Siguiente <span aria-hidden="true">→</span>
+        } @else if (publicaciones().length < total()) {
+          <div #sentinela class="sentinela-publicaciones" aria-hidden="true"></div>
+        } @else {
+          <p class="fin-publicaciones">Ya viste todas las publicaciones disponibles.</p>
+        }
+      } @else if (cargandoListado()) {
+        <div class="estado-cargando" role="status">
+          <span class="estado-cargando__rueda"></span>
+          <span>Cargando publicaciones...</span>
+        </div>
+      } @else if (errorCargaListado()) {
+        <div class="estado-vacio">
+          <h2>No pudimos cargar las publicaciones.</h2>
+          <button class="reintentar-listado" type="button" (click)="reintentarCarga()">
+            Reintentar carga
           </button>
-        </nav>
+        </div>
       } @else {
         <div class="estado-vacio">
           <span class="estado-vacio__icono" aria-hidden="true">✳</span>

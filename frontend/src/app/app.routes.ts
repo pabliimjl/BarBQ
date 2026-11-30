@@ -1,33 +1,60 @@
 import { Routes } from '@angular/router';
 import { guardiaAutenticacion } from './nucleo/guardias/autenticacion.guard';
-import { LoginPagina } from './caracteristicas/autenticacion/paginas/login/login.pagina';
-import { RegistroPagina } from './caracteristicas/autenticacion/paginas/registro/registro.pagina';
-import { PublicacionesPagina } from './caracteristicas/publicaciones/paginas/publicaciones/publicaciones.pagina';
-import { MiPerfilPagina } from './caracteristicas/perfil/paginas/mi-perfil/mi-perfil.pagina';
-import { CargandoPagina } from './caracteristicas/autenticacion/paginas/cargando/cargando.pagina';
-import { DetallePublicacionPagina } from './caracteristicas/publicaciones/paginas/detalle-publicacion/detalle-publicacion.pagina';
 import { guardiaAdministrador } from './nucleo/guardias/administrador.guard';
-import { DashboardUsuariosPagina } from './caracteristicas/administracion/paginas/dashboard-usuarios/dashboard-usuarios.pagina';
-import { DashboardEstadisticasPagina } from './caracteristicas/administracion/paginas/dashboard-estadisticas/dashboard-estadisticas.pagina';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'cargando' },
-  { path: 'cargando', component: CargandoPagina },
-  { path: 'login', component: LoginPagina },
-  { path: 'registro', component: RegistroPagina },
+  {
+    path: 'cargando',
+    loadComponent: () =>
+      import('./caracteristicas/autenticacion/paginas/cargando/cargando.pagina').then(
+        (modulo) => modulo.CargandoPagina,
+      ),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./caracteristicas/autenticacion/paginas/login/login.pagina').then(
+        (modulo) => modulo.LoginPagina,
+      ),
+  },
+  {
+    path: 'registro',
+    loadComponent: () =>
+      import('./caracteristicas/autenticacion/paginas/registro/registro.pagina').then(
+        (modulo) => modulo.RegistroPagina,
+      ),
+  },
   {
     path: 'publicaciones',
-    component: PublicacionesPagina,
+    loadComponent: () =>
+      import(
+        './caracteristicas/publicaciones/paginas/publicaciones/publicaciones.pagina'
+      ).then((modulo) => modulo.PublicacionesPagina),
     canActivate: [guardiaAutenticacion],
   },
   {
     path: 'mi-perfil',
-    component: MiPerfilPagina,
+    loadComponent: () =>
+      import('./caracteristicas/perfil/paginas/mi-perfil/mi-perfil.pagina').then(
+        (modulo) => modulo.MiPerfilPagina,
+      ),
+    canActivate: [guardiaAutenticacion],
+  },
+  {
+    path: 'perfil/:id',
+    loadComponent: () =>
+      import('./caracteristicas/perfil/paginas/perfil-publico/perfil-publico.pagina').then(
+        (modulo) => modulo.PerfilPublicoPagina,
+      ),
     canActivate: [guardiaAutenticacion],
   },
   {
     path: 'publicacion/:id',
-    component: DetallePublicacionPagina,
+    loadComponent: () =>
+      import(
+        './caracteristicas/publicaciones/paginas/detalle-publicacion/detalle-publicacion.pagina'
+      ).then((modulo) => modulo.DetallePublicacionPagina),
     canActivate: [guardiaAutenticacion],
   },
   {
@@ -35,8 +62,20 @@ export const routes: Routes = [
     canActivate: [guardiaAutenticacion, guardiaAdministrador],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'usuarios' },
-      { path: 'usuarios', component: DashboardUsuariosPagina },
-      { path: 'estadisticas', component: DashboardEstadisticasPagina },
+      {
+        path: 'usuarios',
+        loadComponent: () =>
+          import(
+            './caracteristicas/administracion/paginas/dashboard-usuarios/dashboard-usuarios.pagina'
+          ).then((modulo) => modulo.DashboardUsuariosPagina),
+      },
+      {
+        path: 'estadisticas',
+        loadComponent: () =>
+          import(
+            './caracteristicas/administracion/paginas/dashboard-estadisticas/dashboard-estadisticas.pagina'
+          ).then((modulo) => modulo.DashboardEstadisticasPagina),
+      },
     ],
   },
   { path: '**', redirectTo: 'publicaciones' },

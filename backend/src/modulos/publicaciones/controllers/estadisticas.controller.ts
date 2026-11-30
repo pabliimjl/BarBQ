@@ -23,4 +23,19 @@ export class EstadisticasController {
   comentariosPorPublicacion(@Query() filtros: FiltrarEstadisticasDto) {
     return this.estadisticasService.comentariosPorPublicacion(filtros);
   }
+
+  @Get('ingresos-por-usuario')
+  ingresosPorUsuario(@Query() filtros: FiltrarEstadisticasDto) {
+    return this.estadisticasService.ingresosPorUsuario(filtros);
+  }
+
+  @Get('visitas-a-mi-perfil')
+  visitasAMiPerfil(@Query() filtros: FiltrarEstadisticasDto) {
+    return this.estadisticasService.visitasAMiPerfil(filtros);
+  }
+
+  @Get('me-gusta-por-dia')
+  meGustaPorDia(@Query() filtros: FiltrarEstadisticasDto) {
+    return this.estadisticasService.meGustaPorDia(filtros);
+  }
 }

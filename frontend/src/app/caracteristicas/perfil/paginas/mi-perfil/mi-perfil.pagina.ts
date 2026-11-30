@@ -138,4 +138,15 @@ export class MiPerfilPagina implements OnInit {
       ? 'Bioquímico'
       : `${comentario.autor.nombre} ${comentario.autor.apellido}`;
   }
+
+  protected rutaPerfilAutorComentario(comentario: Comentario): string | string[] | null {
+    const autorId =
+      typeof comentario.autor === 'string' ? comentario.autor : comentario.autor._id;
+    if (!autorId) {
+      return null;
+    }
+    return autorId === this.autenticacion.usuarioActual()?._id
+      ? '/mi-perfil'
+      : ['/perfil', autorId];
+  }
 }

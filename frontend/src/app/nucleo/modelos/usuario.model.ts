@@ -11,3 +11,13 @@ export interface Usuario {
   estaActivo: boolean;
   fechaCreacion?: string;
 }
+
+export interface PerfilPublico {
+  id: string;
+  nombre: string;
+  apellido: string;
+  nombreUsuario: string;
+  descripcionBreve: string;
+  urlImagenPerfil: string;
+  perfil: 'usuario' | 'administrador';
+}

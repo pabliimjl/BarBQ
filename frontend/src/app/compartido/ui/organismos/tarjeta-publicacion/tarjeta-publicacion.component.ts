@@ -35,6 +35,11 @@ export class TarjetaPublicacionComponent {
   protected readonly nombreAutor = computed(
     () => `${this.publicacion().autor.nombre} ${this.publicacion().autor.apellido}`,
   );
+  protected readonly rutaPerfilAutor = computed(() =>
+    this.publicacion().autor._id === this.idUsuarioActual()
+      ? '/mi-perfil'
+      : ['/perfil', this.publicacion().autor._id],
+  );
   protected readonly urlImagenAutor = computed(() => {
     const url = this.publicacion().autor.urlImagenPerfil;
     return url ? new URL(url, this.urlApi()).toString() : null;

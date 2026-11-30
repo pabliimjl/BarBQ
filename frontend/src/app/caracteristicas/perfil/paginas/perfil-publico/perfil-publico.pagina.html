@@ -1,0 +1,67 @@
+<section class="pagina-perfil-publico">
+  <a class="volver-comunidad" routerLink="/publicaciones">
+    <span aria-hidden="true">←</span> Volver a la comunidad
+  </a>
+
+  @if (cargandoPerfil()) {
+    <div class="estado-perfil" role="status">
+      <span class="estado-perfil__rueda"></span>
+      Cargando perfil…
+    </div>
+  } @else if (perfil(); as usuario) {
+    <article class="tarjeta-perfil-publico">
+      <div class="tarjeta-perfil-publico__franja"></div>
+      <div class="tarjeta-perfil-publico__contenido">
+        <app-avatar
+          class="tarjeta-perfil-publico__avatar"
+          tamano="grande"
+          [nombre]="usuario.nombre + ' ' + usuario.apellido"
+          [url]="urlImagen()"
+        />
+        <div class="tarjeta-perfil-publico__datos">
+          <span class="insignia">{{
+            usuario.perfil === 'administrador' ? 'ADMINISTRADOR' : 'COMUNIDAD BARBQ'
+          }}</span>
+          <h1>{{ usuario.nombre }} {{ usuario.apellido }}</h1>
+          <p class="nombre-usuario">&#64;{{ usuario.nombreUsuario }}</p>
+          <p class="descripcion">{{ usuario.descripcionBreve }}</p>
+        </div>
+      </div>
+    </article>
+
+    <section class="actividad-publica">
+      <header class="actividad-publica__encabezado">
+        <div>
+          <span class="etiqueta-seccion">ACTIVIDAD EN BARBQ</span>
+          <h2>Un laboratorio de ideas</h2>
+        </div>
+        <p>Las tres publicaciones más recientes de {{ usuario.nombre }}.</p>
+      </header>
+
+      @if (cargandoPublicaciones()) {
+        <div class="estado-perfil" role="status">
+          <span class="estado-perfil__rueda"></span>
+          Cargando publicaciones…
+        </div>
+      } @else if (publicaciones().length > 0) {
+        <div class="actividad-publica__lista">
+          @for (publicacion of publicaciones(); track publicacion._id) {
+            <app-tarjeta-publicacion
+              [publicacion]="publicacion"
+              [idUsuarioActual]="usuarioActual()?._id ?? ''"
+              [perfilActual]="usuarioActual()?.perfil ?? 'usuario'"
+              [enProceso]="publicacionEnProceso() === publicacion._id"
+              (cambiarMeGusta)="cambiarMeGusta($event)"
+              (eliminar)="solicitarEliminacion($event)"
+            />
+          }
+        </div>
+      } @else {
+        <div class="actividad-publica__vacia">
+          <span aria-hidden="true">✳</span>
+          <p>{{ usuario.nombre }} todavía no ha publicado en la comunidad.</p>
+        </div>
+      }
+    </section>
+  }
+</section>

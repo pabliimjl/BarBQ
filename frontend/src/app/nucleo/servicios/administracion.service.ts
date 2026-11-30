@@ -4,7 +4,10 @@ import { Observable } from 'rxjs';
 import {
   ConteoComentariosFecha,
   ConteoComentariosPublicacion,
+  ConteoIngresosUsuario,
+  ConteoMeGustaFecha,
   ConteoPublicacionesUsuario,
+  ConteoVisitasPerfil,
   DatosCrearUsuario,
 } from '../modelos/administracion.model';
 import { Usuario } from '../modelos/usuario.model';
@@ -67,6 +70,36 @@ export class AdministracionService {
   ): Observable<ConteoComentariosPublicacion[]> {
     return this.http.get<ConteoComentariosPublicacion[]>(
       `${URL_API}/publicaciones/estadisticas/comentarios-por-publicacion`,
+      { params: this.parametrosFecha(fechaDesde, fechaHasta) },
+    );
+  }
+
+  obtenerIngresosPorUsuario(
+    fechaDesde: string,
+    fechaHasta: string,
+  ): Observable<ConteoIngresosUsuario[]> {
+    return this.http.get<ConteoIngresosUsuario[]>(
+      `${URL_API}/publicaciones/estadisticas/ingresos-por-usuario`,
+      { params: this.parametrosFecha(fechaDesde, fechaHasta) },
+    );
+  }
+
+  obtenerVisitasAmiPerfil(
+    fechaDesde: string,
+    fechaHasta: string,
+  ): Observable<ConteoVisitasPerfil[]> {
+    return this.http.get<ConteoVisitasPerfil[]>(
+      `${URL_API}/publicaciones/estadisticas/visitas-a-mi-perfil`,
+      { params: this.parametrosFecha(fechaDesde, fechaHasta) },
+    );
+  }
+
+  obtenerMeGustaPorDia(
+    fechaDesde: string,
+    fechaHasta: string,
+  ): Observable<ConteoMeGustaFecha[]> {
+    return this.http.get<ConteoMeGustaFecha[]>(
+      `${URL_API}/publicaciones/estadisticas/me-gusta-por-dia`,
       { params: this.parametrosFecha(fechaDesde, fechaHasta) },
     );
   }

@@ -7,10 +7,11 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { MongoServerError } from 'mongodb';
 import { hash } from 'bcrypt';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { AlmacenamientoImagenesService } from '../../../comun/almacenamiento-imagenes/almacenamiento-imagenes.service.js';
 import { CrearUsuarioDto } from '../dtos/crear-usuario.dto.js';
 import { Usuario, UsuarioDocument } from '../schemas/usuario.schema.js';
+import { VisitaPerfil } from '../schemas/visita-perfil.schema.js';
 
 @Injectable()
 export class UsuariosService {
@@ -19,6 +20,8 @@ export class UsuariosService {
   constructor(
     @InjectModel(Usuario.name)
     private readonly modeloUsuario: Model<Usuario>,
+    @InjectModel(VisitaPerfil.name)
+    private readonly modeloVisitaPerfil: Model<VisitaPerfil>,
     private readonly almacenamientoImagenes: AlmacenamientoImagenesService,
   ) {}
 
@@ -49,6 +52,45 @@ export class UsuariosService {
     return this.modeloUsuario
       .findById(id)
       .exec() as Promise<UsuarioDocument | null>;
+  }
+
+  async obtenerPerfilPublico(
+    id: string,
+    visitante: UsuarioDocument,
+  ): Promise<{
+    id: string;
+    nombre: string;
+    apellido: string;
+    nombreUsuario: string;
+    descripcionBreve: string;
+    urlImagenPerfil: string;
+    perfil: Usuario['perfil'];
+  }> {
+    const usuario = await this.modeloUsuario
+      .findOne({ _id: id, estaActivo: true })
+      .select(
+        'nombre apellido nombreUsuario descripcionBreve urlImagenPerfil perfil',
+      )
+      .exec();
+    if (!usuario) {
+      throw new NotFoundException('El usuario no existe o está deshabilitado.');
+    }
+
+    if (usuario.id !== visitante.id) {
+      await this.modeloVisitaPerfil.create({
+        perfilVisitado: usuario._id,
+        visitante: new Types.ObjectId(visitante.id),
+      });
+    }
+    return {
+      id: usuario.id,
+      nombre: usuario.nombre,
+      apellido: usuario.apellido,
+      nombreUsuario: usuario.nombreUsuario,
+      descripcionBreve: usuario.descripcionBreve,
+      urlImagenPerfil: usuario.urlImagenPerfil,
+      perfil: usuario.perfil,
+    };
   }
 
   crear(datos: Partial<Usuario>): Promise<UsuarioDocument> {

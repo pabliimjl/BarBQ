@@ -4,6 +4,7 @@ import { AlmacenamientoImagenesModule } from '../../comun/almacenamiento-imagene
 import { GuardiaAdministrador } from '../../comun/guardias/guardia-administrador.guard.js';
 import { AutenticacionModule } from '../autenticacion/autenticacion.module.js';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
+import { Ingreso, IngresoSchema } from '../autenticacion/schemas/ingreso.schema.js';
 import { PublicacionesController } from './controllers/publicaciones.controller.js';
 import { ComentariosController } from './controllers/comentarios.controller.js';
 import { ComentariosService } from './services/comentarios.service.js';
@@ -15,6 +16,10 @@ import {
   PublicacionSchema,
 } from './schemas/publicacion.schema.js';
 import { Comentario, ComentarioSchema } from './schemas/comentario.schema.js';
+import {
+  VisitaPerfil,
+  VisitaPerfilSchema,
+} from '../usuarios/schemas/visita-perfil.schema.js';
 
 @Module({
   imports: [
@@ -24,6 +29,8 @@ import { Comentario, ComentarioSchema } from './schemas/comentario.schema.js';
     MongooseModule.forFeature([
       { name: Publicacion.name, schema: PublicacionSchema },
       { name: Comentario.name, schema: ComentarioSchema },
+      { name: Ingreso.name, schema: IngresoSchema },
+      { name: VisitaPerfil.name, schema: VisitaPerfilSchema },
     ]),
   ],
   controllers: [

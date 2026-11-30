@@ -1,0 +1,185 @@
+:host {
+  display: block;
+}
+
+.pagina-perfil-publico {
+  width: min(100% - 3rem, 72rem);
+  margin: 2rem auto 4rem;
+}
+
+.volver-comunidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+  color: #438d7f;
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.volver-comunidad:hover {
+  color: #125c64;
+}
+
+.tarjeta-perfil-publico {
+  overflow: hidden;
+  border: 1px solid #dce9e5;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.tarjeta-perfil-publico__franja {
+  height: 8.5rem;
+  background:
+    radial-gradient(ellipse at 85% 22%, rgb(182 222 201 / 45%), transparent 15rem),
+    linear-gradient(120deg, #dcefe7, #edf6f1 54%, #e0eee9);
+}
+
+.tarjeta-perfil-publico__contenido {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.6rem;
+  padding: 0 2.4rem 2.2rem;
+}
+
+.tarjeta-perfil-publico__avatar {
+  margin-top: -3.4rem;
+}
+
+.tarjeta-perfil-publico__datos {
+  padding-top: 1.15rem;
+}
+
+.insignia {
+  display: inline-flex;
+  padding: 0.35rem 0.55rem;
+  border-radius: 4rem;
+  background: #eaf5f0;
+  color: #398779;
+  font-size: 0.63rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.tarjeta-perfil-publico__datos h1 {
+  margin: 0.6rem 0 0.1rem;
+  color: #193f49;
+  font-size: 1.8rem;
+  letter-spacing: -0.055em;
+}
+
+.nombre-usuario {
+  margin: 0;
+  color: #719096;
+  font-size: 0.9rem;
+}
+
+.descripcion {
+  margin: 1.2rem 0 0;
+  color: #49656d;
+  line-height: 1.65;
+}
+
+.actividad-publica {
+  margin-top: 2.2rem;
+}
+
+.actividad-publica__encabezado {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.etiqueta-seccion {
+  color: #438d7f;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.actividad-publica__encabezado h2 {
+  margin: 0.5rem 0 0;
+  color: #1d4650;
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+}
+
+.actividad-publica__encabezado p {
+  margin: 0;
+  color: #819498;
+  font-size: 0.78rem;
+}
+
+.actividad-publica__lista {
+  display: grid;
+  gap: 1rem;
+}
+
+.actividad-publica__vacia,
+.estado-perfil {
+  display: flex;
+  min-height: 7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1.3rem 1.5rem;
+  border: 1px solid #dce9e5;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 76%);
+  color: #71878d;
+  font-size: 0.88rem;
+}
+
+.actividad-publica__vacia p {
+  margin: 0;
+}
+
+.actividad-publica__vacia > span {
+  color: #3b9581;
+  font-size: 1.3rem;
+}
+
+.estado-perfil__rueda {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #d5e9e1;
+  border-top-color: #278b79;
+  border-radius: 50%;
+  animation: girar 800ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 620px) {
+  .pagina-perfil-publico {
+    width: min(100% - 2rem, 40rem);
+  }
+
+  .tarjeta-perfil-publico__contenido {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0 1.3rem 1.6rem;
+  }
+
+  .tarjeta-perfil-publico__datos {
+    padding-top: 0.7rem;
+  }
+
+  .tarjeta-perfil-publico__datos h1 {
+    font-size: 1.5rem;
+  }
+
+  .actividad-publica__encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}

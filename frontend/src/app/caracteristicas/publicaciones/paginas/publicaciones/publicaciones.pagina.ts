@@ -1,4 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TarjetaPublicacionComponent } from '../../../../compartido/ui/organismos/tarjeta-publicacion/tarjeta-publicacion.component';
@@ -33,14 +41,31 @@ export class PublicacionesPagina implements OnInit {
   protected readonly offset = signal(0);
   protected readonly orden = signal<'fecha' | 'meGusta'>('fecha');
   protected readonly cargandoListado = signal(false);
+  protected readonly errorCargaListado = signal(false);
   protected readonly creandoPublicacion = signal(false);
   protected readonly publicacionEnProceso = signal<string | null>(null);
   protected readonly reinicioFormulario = signal(0);
   protected readonly limite = LIMITE_POR_PAGINA;
-  protected readonly paginasTotales = () => Math.max(1, Math.ceil(this.total() / this.limite));
-  protected readonly paginaActual = () => Math.floor(this.offset() / this.limite) + 1;
-  protected readonly tienePaginaAnterior = () => this.offset() > 0;
-  protected readonly tienePaginaSiguiente = () => this.offset() + this.limite < this.total();
+  private readonly sentinela = viewChild<ElementRef<HTMLDivElement>>('sentinela');
+  private revisionCarga = 0;
+
+  private readonly observarSentinela = effect((alLimpiar) => {
+    const elemento = this.sentinela()?.nativeElement;
+    if (!elemento || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((entrada) => entrada.isIntersecting)) {
+          void this.cargarPublicaciones();
+        }
+      },
+      { rootMargin: '350px 0px' },
+    );
+    observador.observe(elemento);
+    alLimpiar(() => observador.disconnect());
+  });
 
   ngOnInit(): void {
     void this.cargarPublicaciones();
@@ -52,16 +77,10 @@ export class PublicacionesPagina implements OnInit {
       return;
     }
     this.orden.set(valor);
-    this.offset.set(0);
-    void this.cargarPublicaciones();
+    void this.cargarPublicaciones(true);
   }
 
-  protected cambiarPagina(direccion: -1 | 1): void {
-    const siguienteOffset = this.offset() + direccion * this.limite;
-    if (siguienteOffset < 0 || siguienteOffset >= this.total()) {
-      return;
-    }
-    this.offset.set(siguienteOffset);
+  protected reintentarCarga(): void {
     void this.cargarPublicaciones();
   }
 
@@ -70,8 +89,7 @@ export class PublicacionesPagina implements OnInit {
     try {
       await firstValueFrom(this.publicacionesService.crearPublicacion(datos));
       this.reinicioFormulario.update((revision) => revision + 1);
-      this.offset.set(0);
-      await this.cargarPublicaciones();
+      await this.cargarPublicaciones(true);
       this.modal.mostrar('Tu publicación ya está en la comunidad.', 'exito', 'Publicado');
     } catch (error: unknown) {
       this.modal.mostrar(
@@ -124,10 +142,7 @@ export class PublicacionesPagina implements OnInit {
     this.publicacionEnProceso.set(id);
     try {
       await firstValueFrom(this.publicacionesService.eliminarPublicacion(id));
-      if (this.publicaciones().length === 1 && this.offset() > 0) {
-        this.offset.set(Math.max(0, this.offset() - this.limite));
-      }
-      await this.cargarPublicaciones();
+      await this.cargarPublicaciones(true);
       this.modal.mostrar('La publicación fue dada de baja.', 'exito', 'Acción completada');
     } catch (error: unknown) {
       this.modal.mostrar(
@@ -140,27 +155,54 @@ export class PublicacionesPagina implements OnInit {
     }
   }
 
-  private async cargarPublicaciones(): Promise<void> {
+  private async cargarPublicaciones(reiniciar = false): Promise<void> {
+    if (this.cargandoListado() && !reiniciar) {
+      return;
+    }
+    if (reiniciar) {
+      this.publicaciones.set([]);
+      this.total.set(0);
+      this.offset.set(0);
+    }
+
+    const revision = ++this.revisionCarga;
+    const offsetSolicitado = this.offset();
     this.cargandoListado.set(true);
+    this.errorCargaListado.set(false);
     const filtros: FiltrosPublicaciones = {
       ordenarPor: this.orden(),
-      offset: this.offset(),
+      offset: offsetSolicitado,
       limit: this.limite,
     };
     try {
       const respuesta = await firstValueFrom(
         this.publicacionesService.listarPublicaciones(filtros),
       );
-      this.publicaciones.set(respuesta.publicaciones);
+      if (revision !== this.revisionCarga) {
+        return;
+      }
+      const publicacionesActuales = offsetSolicitado === 0 ? [] : this.publicaciones();
+      const idsActuales = new Set(publicacionesActuales.map((publicacion) => publicacion._id));
+      this.publicaciones.set([
+        ...publicacionesActuales,
+        ...respuesta.publicaciones.filter((publicacion) => !idsActuales.has(publicacion._id)),
+      ]);
       this.total.set(respuesta.total);
+      this.offset.set(respuesta.offset + respuesta.publicaciones.length);
+      this.errorCargaListado.set(false);
     } catch (error: unknown) {
-      this.modal.mostrar(
-        obtenerMensajeHttp(error, 'No pudimos cargar las publicaciones.'),
-        'error',
-        'Error al cargar la comunidad',
-      );
+      if (revision === this.revisionCarga) {
+        this.errorCargaListado.set(true);
+        this.modal.mostrar(
+          obtenerMensajeHttp(error, 'No pudimos cargar las publicaciones.'),
+          'error',
+          'Error al cargar la comunidad',
+        );
+      }
     } finally {
-      this.cargandoListado.set(false);
+      if (revision === this.revisionCarga) {
+        this.cargandoListado.set(false);
+      }
     }
   }
 
