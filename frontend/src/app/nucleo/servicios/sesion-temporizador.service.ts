@@ -2,8 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalServicio } from './modal-servicio.service';
 
-const TIEMPO_HASTA_AVISO = 600_000;
-const TIEMPO_RESTANTE_SESION = 300_000;
+const TIEMPO_HASTA_AVISO = 30_000;
+const TIEMPO_RESTANTE_SESION = 30_000;
 
 @Injectable({ providedIn: 'root' })
 export class SesionTemporizadorService {
@@ -41,7 +41,7 @@ export class SesionTemporizadorService {
   ): Promise<void> {
     this.avisoAbierto = true;
     const extender = await this.modal.confirmar(
-      'Tu sesión expirará en 5 minutos. ¿Deseas extenderla?',
+      'Tu sesión expirará en 30 segundos. ¿Deseas extenderla?',
       'Tu sesión está por expirar',
       'Extender sesión',
     );

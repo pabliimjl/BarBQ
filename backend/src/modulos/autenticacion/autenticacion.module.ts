@@ -24,7 +24,7 @@ import { JwtStrategy } from './estrategias/jwt.strategy.js';
       inject: [ConfigService],
       useFactory: (configuracion: ConfigService) => ({
         secret: configuracion.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '15m' },
+        signOptions: { expiresIn: '1m' },
       }),
     }),
   ],

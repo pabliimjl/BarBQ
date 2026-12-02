@@ -146,7 +146,7 @@ export class AutenticacionService {
     };
     const token = await this.jwtService.signAsync(datosToken, {
       secret: this.configuracion.getOrThrow<string>('JWT_SECRET'),
-      expiresIn: '15m',
+      expiresIn: '1m',
     });
     return { usuario: this.usuarioSeguro(usuario), token };
   }
